@@ -1,0 +1,1106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feature status · EduNex docs</title>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="top"><a href="index.html" class="brand">EduNex <span>documentation</span></a><span class="ver">Built from 80f7cf3 · 2026-12-22 07:36 UTC</span></header>
+<div class="frame">
+<nav class="side"><h2>Overview</h2><ul><li><a href="index.html">Home</a></li></ul><h2>Using EduNex</h2><ul><li><a href="user-guide/EduNex-User-Guide.html">User guide: how to use</a></li><li><a href="user-guide/EduNex-User-Flows.html#users">Who can use what</a></li><li><a href="user-guide/EduNex-User-Flows.html">User flows, step by step</a></li><li><a href="user-guide/EduNex-Quick-Guide-Phase1.html">Quick Guide (Phase 1)</a></li></ul><h2>How it is built</h2><ul><li><a href="development/source/architecture.html">Architecture and app flows</a></li></ul><h2>Status</h2><ul><li><a href="status.html" aria-current="page">Feature status</a></li></ul></nav>
+<main class="content">
+<h1 id="edunex-v2-delivery-status">EduNex v2: Delivery Status</h1>
+<p><strong>As of:</strong> 22 December 2026 (customer changes of 7 November added)<br><strong>Feature list from:</strong> the Requirements Document, docs/EduNex-Solution-Summary.pdf, Version 1.2<br><strong>Status from:</strong> the code on <code>main</code> (<code>1937535</code>: PRs #33 to #97)</p>
+<h2 id="where-things-stand">Where things stand</h2>
+<p><strong>Every Phase 1 module works end to end: Module 0, the Home/Settings/Notifications shell, Module 1, Module 2 Timetable and Smart Relief, Module 3 eRPH and Module 4 Preschool</strong> (all of them by 15 Nov 2026). They run through the real API and PostgreSQL, and browser journeys check them: e2e/m0-journey.spec.ts, e2e/m0-admin-journey.spec.ts, e2e/shell-journey.spec.ts, e2e/master-journey.spec.ts, e2e/erph-journey.spec.ts, e2e/timetable-relief.spec.ts and e2e/preschool-journey.spec.ts.</p>
+<p><strong>Phase 2 is built: M9 eGerak, M8 Attendance and Student Affairs, M7 Meetings and M5 Co-curricular (27 Nov 2026) and individual assessment (D-03, 30 Nov 2026) work end to end and are live.</strong> Phase 2 stands at 31 of 36 features completed and 5 in progress, all waiting on the customer or on production AI: the customer&#39;s validated assessment instruments and answers on assessment roles, the official PAJSK lookup tables, and, for three AI drafting features, a successful live Gemini run (the test server&#39;s key had run out of credits on 10 and 13 Dec) and AI add-on prices (the per-school AI add-on is built, PR #78).</p>
+<p><strong>Phase 3 is built: M6 annual subject panels, the six-folder digital hub, and panel and curriculum committee meetings through M7 work end to end and are live</strong>, with strategic plans, interventions and improvement programmes (30 Nov 2026), the panel report route, aggregate PBD and UASA analysis and the curriculum dashboard (5 Dec 2026), and Officer Presentation Mode, formal presentations with PowerPoint and PDF export and the AI slide builder (6 Dec 2026). <strong>Module 6 is complete.</strong> <strong>Module 10 is complete</strong>: the School Dashboard, the Task Centre, the unified review inbox, the Document Centre, reporting packs and the notification overview with Help &amp; Support (6 Dec 2026), and metric definitions versioned, labelled when stale and translated (7 Dec 2026), released early with the Subject Panel. <strong>Module 11 is complete</strong>: teachers write questions in seven types with their answers, rubrics, curriculum links and rights declaration (7 Dec 2026), in the Question Bank, released early; the school panel and EduNex reviewers appointed by the SuperAdmin review and publish them to the school and shared banks, which teachers search (7 Dec 2026); teachers build practice sets from their eRPH lessons by SK, SP and difficulty mix, issue them and print a pupil copy and an answer key (7 Dec 2026); teachers set confidential school exam papers in sections with marks and coverage checked, reviewed by the subject panel&#39;s Head and confirmed by the GPK Pentadbiran (7 Dec 2026); confirmed papers get a Set B with an answer map, and papers, practice sets and answer keys are exported as school-branded PDF and Word (7 Dec 2026); with the AI add-on, teachers ask for a suggested question, answer key, wrong options or rubric, check it and apply it, and revisions built from one are marked AI-assisted (8 Dec 2026). <strong>Every Phase 3 feature is built (8 Dec 2026).</strong></p>
+<p><strong>Phase 4, usage analytics, was added on 6 Dec 2026 at the customer&#39;s request as the final phase.</strong> It covers how schools use EduNex, including AI requests per person, and it starts once every flow in Phases 1 to 3 is completed. Release 4.1, a SuperAdmin Usage tab with counts per school, was built on 21 Dec 2026 (PR #92) with the proposed defaults, before the customer had answered; its 2 features stay In progress until the customer agrees them. The other 5 are Yet to start. Design: usage-analytics.md.</p>
+<p><strong>What the customer sees: production builds show Phases 1 and 2</strong> (the website and the phone apps, since PR #47; Phase 1 only from PR #32 to PR #46). The Phase 3 early releases (the Subject Panel, Presentation, the School Dashboard, the Task Centre, Documents and the Question Bank) are visible in development, and in production only with <code>VITE_HIDE_EARLY_RELEASES=false</code> (see configuration.md); <code>make prod-build</code> says which one it built. The live site and the test APK change after the next rebuild and deploy.</p>
+<p><strong>The 11 Phase 1 features still In progress all wait on outside input:</strong> an SMTP account, a Google OAuth client ID, a payment gateway and confirmed prices, a WhatsApp gateway, a successful live Gemini run (the test server&#39;s key had run out of credits on 10 and 13 Dec) and AI add-on prices for the AI features (the per-school AI add-on is built, PR #78), real contact details, and a native speaker&#39;s review of the Tamil and Chinese text.</p>
+<p><strong>Since 15 Nov:</strong></p>
+<ul>
+<li>Every Phase 1 screen, the landing page and the SuperAdmin console are in Bahasa Melayu, English, Tamil and Chinese (16 Nov, PR #11 and #12). Tamil and Chinese are drafts for review.</li>
+<li>The development database holds starter data: 4 fictional schools with one account of every user type. The demo data is now used only by the tests. &quot;Try the demo&quot; opens the demo account without a password, in demo mode only (15 Nov, PR #11).</li>
+<li>Messages is hidden until it has an API.</li>
+<li>Setup scripts for an Amazon Linux 2023 server (PostgreSQL, pm2, nginx) are on <code>main</code> (21 Nov, PR #14). They serve on port 80 (26 Nov, PR #15).</li>
+<li>27 Nov: <strong>M9 eGerak (Phase 2) is built end to end and live</strong>, released ahead of the rest of Phase 2: requests, approval, emergencies, actual times and reports, with affected lessons covered by the existing Smart Relief. Schools approved before this had no absence reasons, so relief absences couldn&#39;t be recorded there; every school now gets the default reasons.</li>
+<li>27 Nov: <strong>M8 Attendance and Student Affairs (Phase 2) work end to end and are live</strong>: daily registers and reminders, guardian evidence, follow-up with school-adopted warning rules, discipline, restricted counselling, RMT, welfare, SPBT, health, safety, HEM programmes, formal documents through PK HEM and the Headteacher, verified actions and the HEM overview.</li>
+<li>27 Nov: <strong>M7 Meetings (Phase 2) works end to end and is live</strong>: meetings and briefings with notices, agendas and attendance, minutes written by the recorder and confirmed by the Headteacher, published at once to the right staff, actions issued on confirmation and closed only once evidence is verified, carry-forward, corrections, the action dashboard and exports. File attachments and production AI drafts remain.</li>
+<li>27 Nov: <strong>M5 Co-curricular (Phase 2) works end to end and is live</strong>: units and membership, annual plans and progress, weekly logs with attendance, QR check-in and photos, programmes and competitions with documents and finance, the PK Kokurikulum and Headteacher route, achievements, the PAJSK working calculation and annual pack, and SEGAK/BMI. PAJSK results stay incomplete until the customer supplies the official lookup tables.</li>
+<li>27 Nov: dates outside every school year no longer count as school days, so lessons, relief and reminders stop after a school&#39;s last day until it adds the next year.</li>
+<li>27 Nov: 17 API tests had started failing because they picked dates as a fixed number of days ago, which this week landed on a seeded holiday and on seeded plans. The tests now search for a free school day.</li>
+<li>28 Nov: the Phase 2 gaps that needed no outside input are closed: the daily register count offered on eRPH and preschool plans, meeting papers and minutes attachments, scanned receipts on co-curricular transactions, and co-curricular batch exports.</li>
+<li>28 Nov: the user guide has chapters for the four Phase 2 modules released early, with new user flows and How It Works stories (PR #21).</li>
+<li>28 Nov: Excel templates for staff, classes, pupils, the school plan and the curriculum, each with a guide sheet; the same files are in <code>docs/customer/import-templates/</code> (PR #22).</li>
+<li>29 Nov: <strong>the customer&#39;s curriculum workbook (PANGKALAN DATA KURIKULUM, tab DSKP_INDUK) loads into draft curriculum versions</strong> from the SuperAdmin console, with each standard&#39;s source and review status (PR #23). Version 11 holds 3,448 standards in 53 versions, none of them yet marked approved in the workbook, so none can be published until the customer approves them.</li>
+<li>29 Nov: <strong>Import Centre</strong>, a new app also linked from the header: drop an Excel or CSV file, EduNex recognises it, the user confirms the type and checks the preview. New imports for the RPT, co-curricular members, SEGAK/BMI and SPBT textbooks, each with its module&#39;s own rules and permissions (PR #22).</li>
+<li>30 Nov: <strong>Individual assessment (D-03)</strong> works end to end on synthetic instruments: periods, class entry, submit, validate, release, amendments, evidence, reports and an Excel import through the Import Centre (PR #24). It waits on the customer&#39;s validated instruments (design, questions Q1–Q8).</li>
+<li>30 Nov: the user guide has an Assessments chapter, with a user flow for a class&#39;s results and one for changing a released result, and a How It Works story. The class grid now shows its Validate, Release and Return buttons above the pupils, and a result&#39;s details under the pupil&#39;s row (PR #25).</li>
+<li>30 Nov: the SuperAdmin console has an <strong>Assessment instruments</strong> tab, where EduNex loads the customer&#39;s validated scales: draft instruments with levels or papers (typed or pasted from a spreadsheet), approval that fixes them, new versions by copying, and retirement. The database refuses changes to an approved instrument (PR #26).</li>
+<li>30 Nov: the Headteacher has an <strong>Access log</strong> in School administration: who viewed, downloaded or exported restricted records (Student Affairs, SEGAK, Assessments), with filters and a CSV download (PR #27).</li>
+<li>30 Nov: <strong>Phase 3 starts: M6 annual subject panels and the six-folder digital hub</strong> work end to end and are live. Leaders set up panels and appoint the Panel Head and Secretary (their duties follow the appointment); members file documents with revisions in six default folders and subfolders, each file visible to all staff, the panel or only its leaders (PR #28).</li>
+<li>30 Nov: <strong>panel and curriculum committee meetings through M7</strong>: a school-wide curriculum committee meeting type; panel meetings called from their panel, inviting its members; each panel&#39;s meetings, minutes status and open or overdue actions in the hub; hub files linked to their meeting (PR #29).</li>
+<li>30 Nov: <strong>strategic plans, interventions, PInTaS, OPPM and improvement programmes</strong>: structured plans with actions the staff responsible update, milestones and outcomes; programmes scheduled through the school plan, with target classes, a budget and transactions, and panels they are shared with (PR #30).</li>
+<li>30 Nov: a build setting, <code>VITE_PHASE1_ONLY</code>, shows only Phase 1: the modules released early are hidden with their Import Centre types, School admin duties, home approvals and links, and the Import Centre stays (PR #30). Production builds use it by default; <code>VITE_PHASE1_ONLY=false</code> shows the early releases (PR #32). Checked in a browser on a production build, as the Headteacher and a teacher.</li>
+<li>30 Nov: the user guide has a Subject Panel chapter (panels, digital files, meetings, plans and programmes), with two new user flows and a How It Works story. A Phase 1 only copy of the user flows (<code>docs/user-guide/EduNex-User-Flows-Phase1.html</code>) is for the customer, and the same page is on the wireframes site (PR #31).</li>
+<li>30 Nov: sign-out works for every session, including the SuperAdmin&#39;s (PR #33); the assessments migration applies on servers set up before it (PR #34).</li>
+<li>30 Nov: a Phase 1 Quick Guide (14 pages) and a Phase 1 copy of the full user guide for the customer, with a new Import Centre chapter (PR #35).</li>
+<li>5 Dec: the server&#39;s messages follow the reader&#39;s language: all Phase 1 messages in BM, Tamil and Chinese (PR #36).</li>
+<li>5 Dec: a separate public demo beside production, with made-up data only, rebuilt every night (PR #37).</li>
+<li>5 Dec: timetable scans are read in the background (PR #38).</li>
+<li>5 Dec: <strong>individual teacher plans</strong> for teachers whose school has no plan: My plan, invoices paid like a school&#39;s, the teacher&#39;s own work unlocked, and credits when a school plan takes over; SuperAdmin plan prices and credits (PR #39).</li>
+<li>5 Dec: creating a lesson plan is safe to repeat: a double tap or retry opens the same plan instead of an error, and simultaneous requests make only one (PR #40).</li>
+<li>5 Dec: database views keep schools apart even on a database owned by a superuser (PR #43). A test APK for Android phones can now call a server on plain http:// until it has a certificate.</li>
+<li>5 Dec: <strong>the M6 panel report route</strong> works end to end: Secretary or member submits, Panel Head reviews, PK Pentadbiran reviews, Headteacher confirms, each on the exact revision; named substitutes for conflicted or vacant stages; corrections repeat the route and supersede the original only once confirmed (PR #44).</li>
+<li>5 Dec: <strong>M6 aggregate PBD and UASA analysis</strong>: class and year summaries with their denominators, typed in or read from a hub spreadsheet through a preview, published only once someone other than the person who entered the figures validates them; no pupil-level marks (PR #45).</li>
+<li>5 Dec: <strong>substitutes in approval routes</strong>: when an approver is away all day, has left or has lost the duty, the named substitute or the route&#39;s usual stand-in decides, and the record says who stood in for whom. eRPH and HEM decisions must now name their revision (PR #41).</li>
+<li>5 Dec: <strong>the audit trail covers every table</strong>, apart from a few exempt ones such as sign-in secrets and counselling records. Each change records the person, before and after, the reason, the request id and the address. Exports and downloads are logged too (PR #42).</li>
+<li>5 Dec: <strong>the M6 curriculum dashboard</strong>: each panel&#39;s teaching coverage from the two eRPH measures with counts and denominators, meetings and actions, plans and targets with shared programmes counted once, reports, published analyses and what needs attention (PR #46).</li>
+<li>5 Dec: <strong>production builds show Phases 1 and 2</strong>; only the Phase 3 early releases (the Subject Panel) stay hidden. The build setting is now <code>VITE_HIDE_EARLY_RELEASES</code>; the old name still works (PR #47).</li>
+<li>5 Dec: <strong>production AI runs on Google Gemini.</strong> The key is kept only in a GitHub secret, and a new <strong>Deploy to server</strong> workflow pulls <code>main</code>, rebuilds with the AI add-on, writes the key into the server&#39;s settings and reloads the API (PR #48). Two fixes let it run end to end on the test server: two M6 migrations no longer assume the views role exists (PR #49), and the key check accepts pasted keys and explains a failure without showing the key (PR #50).</li>
+<li>5 Dec: <strong>hourly database backups, off by default</strong> (<code>EDUNEX_BACKUP_ENABLED=true</code> turns them on), kept 48 hours hourly, 14 days daily and 8 weeks weekly, with an optional copy off the server; a checklist for moving to another server or provider, server-migrate.md (PR #51).</li>
+<li>6 Dec: <strong>Officer Presentation Mode</strong>: the curriculum dashboard as full-screen slides for a visiting officer, live or from a frozen snapshot that never changes, saying which on every slide. It is in the Presentation app, released early with the Subject Panel (PR #52).</li>
+<li>6 Dec: <strong>formal presentations</strong>: slide decks built from a frozen snapshot, reviewed by the PK Pentadbiran and confirmed by the Headteacher on one exact revision, exported as editable PowerPoint or a print page saved as PDF; anything unconfirmed is marked draft (PR #53).</li>
+<li>6 Dec: the deploy keeps the Gemini key on the server as <code>GEMINI_API_KEY</code>, the name of its GitHub secret; run <strong>Deploy to server</strong> once to apply it (PR #54).</li>
+<li>6 Dec: <strong>AI slide builder</strong>: in a draft formal presentation, AI suggests slide titles, short notes and proposed recommendations from the slides&#39; own figures, in the deck&#39;s language; suggestions mentioning a figure not on their slide are held back, nothing is saved until the author applies it, and applied slides are marked AI-assisted. This completes Module 6 (PR #55).</li>
+<li>6 Dec: <strong>School Dashboard</strong>: one page of summaries from every module you may see, each section counted by its own module under its own permission check, each card linking to its records and naming its versioned definition; a source that fails is Unavailable, never zero, and a percentage with no targets is No target configured. In the Reports app, released early (PR #56).</li>
+<li>6 Dec: <strong>Task Centre</strong>: each person&#39;s work from eleven sources (school-plan tasks, actions, eRPH, minutes, relief, movements, panel reports, formal presentations, HEM documents, co-curricular reviews and assessment validation) in seven views: My Tasks, Team, Waiting for Others, Review Required, Corrections, Upcoming and Overdue. Each item links to its module; nothing is completed from the list, and overdue is worked out from the due date. In the Tasks app, released early (PR #57).</li>
+<li>6 Dec: the Task Centre adds <strong>the Class Teacher&#39;s daily register</strong> (due until validated, overdue after the school&#39;s deadline) and <strong>co-curricular weekly logs</strong> (due, returned or waiting for the units you advise), completing it (PR #58).</li>
+<li>6 Dec: <strong>Unified review inbox</strong>: Tasks &gt; Review Required lists every decision waiting for you from ten sources (eRPH, co-curricular logs, documents and PAJSK packs, panel reports, formal presentations, minutes, HEM documents, movement requests and action evidence), each made through its own module on the revision you saw, with every stage kept; batches report item by item, and returning needs a comment (PR #59).</li>
+<li>6 Dec: <strong>timetable scan on phones</strong>: on a phone or in the app, Scan / Import opens with the camera; a timetable editor takes one photo per page, removes any that aren&#39;t right and sends them, each page read as its own import with its own result; large photos are shrunk before sending (PR #60).</li>
+<li>6 Dec: <strong>Scan My Timetable</strong>: any staff member photographs their own printed timetable and checks what the AI read. With no lessons in the published timetable it stands as their week, labelled as their copy; otherwise it is compared with the school timetable and the differences can be sent to the timetable editors, who answer Changed, or Stays unchanged with a reason. Five scans per person a day (PR #61).</li>
+<li>6 Dec: <strong>Document Centre</strong>: one search across Subject Panel files, co-curricular and HEM formal documents, minutes, panel reports, presentations, panel plans and the PAJSK pack, each read through its own module&#39;s permission checks and opening its authoritative version; filters by kind and to versions in force; the Home Recent documents widget now shows real documents (PR #62).</li>
+<li>6 Dec: <strong>reporting packs</strong>: Reports &gt; Reporting Packs freezes the School Dashboard figures (with their definition versions) and the documents its maker may see for a period (with exact revisions and statuses) into a school-branded Word file and print page; a pack confirms nothing, only its maker opens it, and opening it later labels what has changed since (PR #63).</li>
+<li>6 Dec: <strong>notification overview and Help &amp; Support</strong>: Reports &gt; Notification Overview shows the Headteacher and school administrators in-app, read, acknowledged and email delivery counts separately, each notification&#39;s recipients, and emails that failed or waited over an hour, with Send again; confidential case titles are withheld. Everyone&#39;s notifications show their email outcome. Help &amp; Support has the Phase 1 Quick Guide shipped with the app, what each notification state means and who to ask (PR #64).</li>
+<li>7 Dec: <strong>metric definitions in Malay, Tamil and Chinese</strong>: the School Dashboard&#39;s How it&#39;s counted and reporting packs show each definition in the user&#39;s or pack&#39;s language; a changed English phrase falls back to English rather than an old translation. Module 10 is complete (PR #65).</li>
+<li>7 Dec: <strong>question contribution</strong>: Question Bank &gt; My Questions, where a teacher writes their own questions in seven types (objective with one or more answers, matching, fill in the blank, short answer, structured and essay), each with its answer key or rubric, links to the school&#39;s published DSKP, pictures with their source and a rights declaration; a draft may be unfinished, and its checklist says what is left; submitting locks the revision and recalling opens a new one. Panel review and the school and shared banks come next (PR #66).</li>
+<li>7 Dec: <strong>question review and publishing</strong>: the subject panel&#39;s Head or Secretary reviews each submitted revision from their school, never their own: accept, or return or reject with a comment. Accepting publishes a school-bank question; a shared one goes to an EduNex reviewer, a teacher the SuperAdmin appoints for a subject and language, who publishes it without seeing the author or school. Search Bank finds published questions in the school bank and the shared bank; the author, the panel or an EduNex reviewer can withdraw one with a reason, and a correction replaces the published revision once reviewed (PR #67).</li>
+<li>7 Dec: <strong>practice set builder</strong>: from one of their eRPH lessons (its SPs ticked) or from scratch, a teacher chooses SK and SP, 5 to 10 questions and an easy, moderate and challenging mix; EduNex proposes published shared and school questions, and their own if asked, saying where a difficulty falls short rather than substituting. The teacher reorders, replaces and sets marks; issuing fixes each question&#39;s revision and locks the set, a bank correction flags a draft but never an issued set, and copy starts a new draft. The pupil copy prints without answers, and the answer key separately (PR #68).</li>
+<li>7 Dec: <strong>exam composer</strong>: a teacher sets a school exam paper in sections with its time, target marks, SK and SP coverage and difficulty mix, from proposed or hand-picked bank questions; marks against the target, coverage and problems show before submitting. Until confirmed, only its setters and whoever is deciding it see it. The subject panel&#39;s Head reviews (the Secretary when the Head set it) and the GPK Pentadbiran confirms, never a setter; confirming fixes each question&#39;s revision. The question paper prints with SULIT and no answers, the answer key separately (PR #69).</li>
+<li>7 Dec: <strong>knowledge source for the AI assistant</strong>: <code>docs/knowledge-source/</code> has a detailed guide for each module, the assistant&#39;s rules, and files generated from the code (pages, interface text in four languages, 671 API actions with confirmation policies, roles), with a checker. The assistant itself comes at a later stage (PR #74).</li>
+<li>7 Dec: the user guide covers the Phase 3 early releases: the Subject Panel chapter adds panel reports, assessment analysis and the curriculum dashboard, and new chapters cover Presentations, Reports, the Task Centre and review inbox, the Document Centre and the Question Bank, with 16 new screenshots. The Phase 1 copy for the customer leaves them out (PR #75).</li>
+<li>8 Dec: <strong>AI drafts in the Question Bank</strong>: with the AI add-on, the question editor suggests a whole question, an answer key, more wrong options or a rubric from the linked SKs and SPs, never pupil data. The teacher previews it with its checklist problems, applies it and saves; the revision is marked AI-assisted for reviewers. <strong>Module 11 is complete, and so is every Phase 3 feature</strong> (PR #77).</li>
+<li>9 Dec: <strong>AI add-on per school</strong>: the AI features work only in a school whose AI add-on is in force. The SuperAdmin turns it on for a period, invoices it like a school plan, switches it off early with a reason or back on, and sees the school&#39;s AI use by feature (counts only). The school&#39;s Billing page shows it with a 30-day request count, and the app hides AI buttons without it. Nothing is deleted when it ends. AI add-on prices are still to be set (PR #78).</li>
+<li>9 Dec: <strong>Ready for the customer&#39;s UAT (10–14 Dec)</strong>: on a server without email, the app hides the flows that need an emailed code or link (forgot password, invitations, school registration, email notifications), and the WhatsApp and Web Push choices stay hidden until built. uat-disabled.md lists everything switched off and how to turn it back on (PR #80). Every Gemini call now has a token limit: 32,000 for reading a scan, 4,000 for a draft, with low reasoning effort (PR #81).</li>
+<li>10 Dec: <strong>The footer shows which version is running</strong>: every page shows the web build&#39;s commit and build time, and warns in amber when the API is another build or doesn&#39;t answer. The UAT server had been running an API from before 6 Dec: an old process outside pm2 held port 8000, so deploys reported success without the new API starting. It was stopped and the API restarted on 10 Dec; the server now runs <code>c9845ec</code> (PR #82).</li>
+<li>10 Dec: <strong>UAT server checked</strong>: a read-only check signed in with the nine starter accounts on tamilini.net and opened about 88 pages each. It found no crashes, no server errors and no reachable Phase 3 page. Co-curricular now says to set up the school year instead of showing empty pages, and the plan list labels the AI add-on as an add-on (PR #83).</li>
+<li>14 Dec: <strong>Records gallery</strong>: eRPH &gt; Records Gallery shows each teacher&#39;s own lesson and preschool plans by school year, for this year and the two before it. The Headteacher and school administrators have an Archive tab with every year and every teacher, read and download only. Nothing is deleted. A teacher&#39;s plans from a former school come next (PR #84).</li>
+<li>14 Dec: <strong>Plans from a former school</strong>: a teacher who has moved sees only their own plans from the school they left, in its last three school years, to read and download, and can copy one into a new draft here for a class of the same year; the copy notes where it came from and the original stays with the former school. <strong>Records archive and three-year gallery is complete</strong> (PR #85).</li>
+<li>15 Dec: <strong>eRPH Clone fix</strong>: cloning a plan into a lesson that already has a plan is now refused, as a second copy from a former school already was; before, a second clone made a second draft (PR #86).</li>
+<li>15 Dec: <strong>Save to Google Drive and a stored-file check</strong>: when turned on, everyday Word exports get Save to Drive, uploaded from the person&#39;s browser to their own Drive with a token EduNex never sees; refusals and failures are recorded and never block the download. A command checks every stored file against its recorded size and SHA-256. <strong>Cloud storage, PDF and Word exports, optional Google Drive export is complete</strong> (PR #87).</li>
+<li>15 Dec: <strong>Separation and permission sweep</strong>: with every phase built, school separation, server permission checks, approval routes, corrections and restricted-record logging were checked across all modules. Document template versions now have row-level security of their own, and new tests fail on any unguarded route or unprotected school table. <strong>Five shared requirements are complete</strong> (PR #88).</li>
+<li>16 Dec: <strong>Jawi in exports</strong>: exports were checked with Tamil, Chinese and Jawi text. Jawi now reads right to left in PDF, Word and PowerPoint, with full stops and brackets on the correct side; Tamil and Chinese were already correct, and Excel needed no change (PR #89).</li>
+<li>16 Dec: <strong>Web Push notifications</strong>: anyone can switch on push notifications for a browser in Settings. Each new notification also goes to their switched-on devices, sent by the same <code>make notify-jobs</code> job as email; tapping it opens the page in EduNex. Signing out removes that device. It shows only on a server with push keys set (PR #90).</li>
+<li>21 Dec: <strong>Usage analytics, Release 4.1</strong> (Phase 4): the SuperAdmin&#39;s <strong>Usage</strong> tab shows schools and staff active, sign-ins, failed sign-ins, imports and AI requests, a 12-week trend, a schools table with a Dropping flag and CSV, and one school&#39;s detail, counts only. EduNex now records the days each member uses it, failed sign-ins and which app signed in, and Settings says so. The tab is off unless <code>EDUNEX_USAGE_ANALYTICS=true</code> (PR #92).</li>
+<li>22 Dec: <strong>The school year through the holiday</strong>: in the gap between school years, the year that has just ended stays the current one until the next starts. Subject panels, the curriculum and school dashboards, presentations, reporting packs and HEM follow-up had refused or shown nothing from 18 Dec (PR #93).</li>
+<li>22 Dec: <strong>Deploy check catches a stray old API</strong>: the deploy now fails, naming the process, when an older API still holds the port and the new one can&#39;t start (PR #94).</li>
+<li>22 Dec: <strong>All documentation is one website</strong> (<code>make docs-serve</code>): user guide, who can use what, user flows, architecture, tech specs, this status and the release notes. The chatbot knowledge source, Phase 1-only guides, planning papers, tracker spreadsheet and most PDFs were removed (PR #95).</li>
+<li>22 Dec: <strong>The architecture page and the API reference describe today&#39;s app</strong> (PR #96, PR #97); a test now fails when the API reference falls behind the code.</li>
+<li>Tests as of 22 Dec (PR #93): 678 API (1 skipped), 420 web and 62 schema tests pass. The eGerak late-return API test fails if run just after midnight Malaysian time, because its request crosses the day; it passes at other times. All 57 browser journeys were run on 9 Dec, twice: on a development build 56 passed (1 skipped, the hidden-Phase-3 check), and on a production-like build with Phase 3 hidden and no email (<code>E2E_HIDE_EARLY=true</code>) 45 passed (12 skipped: 9 need email, 3 are Subject Panel). The journeys now include the AI add-on journey (PR #79), and the co-curricular, preschool and panel-plans journeys can be rerun on the same scratch database.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Features</th>
+<th align="right">Completed</th>
+<th align="right">In progress</th>
+<th align="right">Yet to start</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Phase 1</td>
+<td>69</td>
+<td align="right">58</td>
+<td align="right">11</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td>Phase 2</td>
+<td>36</td>
+<td align="right">31</td>
+<td align="right">5</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td>Phase 3</td>
+<td>23</td>
+<td align="right">23</td>
+<td align="right">0</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td>Phase 4</td>
+<td>7</td>
+<td align="right">0</td>
+<td align="right">2</td>
+<td align="right">5</td>
+</tr>
+<tr>
+<td>All phases (shared)</td>
+<td>12</td>
+<td align="right">10</td>
+<td align="right">2</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>147</strong></td>
+<td align="right"><strong>122</strong></td>
+<td align="right"><strong>20</strong></td>
+<td align="right"><strong>5</strong></td>
+</tr>
+</tbody></table>
+<h2 id="how-status-is-decided">How status is decided</h2>
+<table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>A real user can do the whole job on screen, through the real API, and it is stored in PostgreSQL. Screens on mock data don&#39;t count.</td>
+</tr>
+<tr>
+<td><span style="background-color:#FFEB9C;color:#7F6000;padding:2px 8px;border-radius:4px;white-space:nowrap">🟡 In progress</span></td>
+<td>A working screen or API exists for the feature, but not the whole flow. The last column says what is left.</td>
+</tr>
+<tr>
+<td><span style="background-color:#E0E0E0;color:#424242;padding:2px 8px;border-radius:4px;white-space:nowrap">⚪ Yet to start</span></td>
+<td>No working screen or API. Placeholder pages and non-working buttons don&#39;t count, and neither do database tables on their own.</td>
+</tr>
+</tbody></table>
+<p>The database schema in db/ already has tables for every module, so modules marked Yet to start have a head start on storage.</p>
+<h2 id="phase-1-foundation-and-daily-teaching">Phase 1: Foundation and daily teaching</h2>
+<h3 id="m0-landing-registration-and-authentication">M0 Landing, Registration and Authentication</h3>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Status</th>
+<th>Yet to complete</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Public landing page: features, pricing, demo, contact</td>
+<td><span style="background-color:#FFEB9C;color:#7F6000;padding:2px 8px;border-radius:4px;white-space:nowrap">🟡 In progress</span></td>
+<td>Plans and contact details come from the API. Real contact details and confirmed prices from the customer</td>
+</tr>
+<tr>
+<td>Language and school-type selection</td>
+<td><span style="background-color:#FFEB9C;color:#7F6000;padding:2px 8px;border-radius:4px;white-space:nowrap">🟡 In progress</span></td>
+<td>Every Phase 1 screen, the landing page, the SuperAdmin console and the server&#39;s messages (clash and validation errors, import notes) follow the chosen language (BM, English, Tamil, Chinese) (PR #36). Needs a native speaker&#39;s review of the Tamil and Chinese drafts</td>
+</tr>
+<tr>
+<td>Demo with isolated made-up data</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>A separate demo site beside production, with its own database of made-up data, its own API and settings (no email, no AI), rebuilt every night at 03:00; the real site&#39;s &quot;Try the demo&quot; links to it and never opens an account without a password (PR #37). Set up once on the server with <code>deploy/demo-setup.sh</code> (not yet run on the production server)</td>
+</tr>
+<tr>
+<td>School registration form</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (EduNex link or QR, draft, private status page, email code, logo, submit; tested in a browser)</td>
+</tr>
+<tr>
+<td>SuperAdmin review of applications: Approve, Needs Information, Reject, Inactive</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (approval creates the school, its institutional account and a pay-later subscription)</td>
+</tr>
+<tr>
+<td>Teacher joining by QR or email invitation, with school approval</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (QR and email invitations, @moe-dl.edu.my code check, school approval; tested in a browser)</td>
+</tr>
+<tr>
+<td>Google (DELIMa) sign-in</td>
+<td><span style="background-color:#FFEB9C;color:#7F6000;padding:2px 8px;border-radius:4px;white-space:nowrap">🟡 In progress</span></td>
+<td>Built and tested with a stand-in for Google. Needs a Google OAuth client ID (EDUNEX_GOOGLE_CLIENT_ID) to try for real</td>
+</tr>
+<tr>
+<td>Manual sign-in and sign-out</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (real sessions; accounts waiting for approval see a limited page)</td>
+</tr>
+<tr>
+<td>Remembered school and Change School</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (an account in two schools moves between them from the account menu; the last school opens at the next sign-in; tested in a browser by e2e/m0-admin-journey.spec.ts)</td>
+</tr>
+<tr>
+<td>Password recovery by emailed code</td>
+<td><span style="background-color:#FFEB9C;color:#7F6000;padding:2px 8px;border-radius:4px;white-space:nowrap">🟡 In progress</span></td>
+<td>Works end to end (a new code cancels every earlier one, a reset signs out every device and emails the owner). Needs an SMTP account: codes go to the API log today</td>
+</tr>
+<tr>
+<td>One account for life and teacher transfer between schools</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (a second school invites the same address and the teacher joins with the account they have; the first school records the transfer, the account and the other school stay; tested in a browser)</td>
+</tr>
+<tr>
+<td>Named delegated duties</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (given with dates and scope, and ended, on the School administration page; the rights come and go with the duty; tested in a browser)</td>
+</tr>
+<tr>
+<td>Headteacher succession</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (from the institutional account, with the appointment evidence; the outgoing Headteacher keeps their account and records; tested in a browser)</td>
+</tr>
+<tr>
+<td>Individual and school plans, pay-later, invoices, payment proof, receipts, reminders</td>
+<td><span style="background-color:#FFEB9C;color:#7F6000;padding:2px 8px;border-radius:4px;white-space:nowrap">🟡 In progress</span></td>
+<td>School plans and individual teacher plans work end to end (invoice, proof, EduNex check, receipt); a school plan ends teachers&#39; own plans and credits the unused time (PR #39). Teacher plan prices are set by the SuperAdmin once decided. Reminders need <code>make billing-jobs</code> from a daily cron and SMTP. No payment gateway</td>
+</tr>
+<tr>
+<td>45-second subscription check</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>Connected to the API; reports whose plan covers the person (the school&#39;s or their own) and shows a banner for an overdue or missing plan, never a block (PR #39)</td>
+</tr>
+<tr>
+<td>School branding with &quot;Powered by EduNex&quot;</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (the logo from registration or School administration shows in the header, on phones too, and on new documents; tested in a browser)</td>
+</tr>
+</tbody></table>
+<h3 id="home-settings-and-notifications">Home, Settings and Notifications</h3>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Status</th>
+<th>Yet to complete</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Header: school identity, language, search, Apps, notifications, account menu</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (real session; search finds apps. Searching records arrives with each module)</td>
+</tr>
+<tr>
+<td>Home page: welcome card, number tiles, role-filtered widgets</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (every widget reads the API: lessons with rooms and recess, plan counts, reflections due, review queue, syllabus coverage, my classes, the school plan&#39;s next events and relief duties; tested in a browser). Recent documents reads the Document Centre (PR #62); announcements stay hidden until they have an API</td>
+</tr>
+<tr>
+<td>Separate saved layouts for computer and phone</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (saved per membership on the server; tested across devices in a browser)</td>
+</tr>
+<tr>
+<td>App launcher with padlock for apps outside the plan</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (reads the school&#39;s plan from the session)</td>
+</tr>
+<tr>
+<td>In-app notifications with filters and record links</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (from the API, refreshed every minute; read state saved). Events from modules other than eRPH arrive with those modules</td>
+</tr>
+<tr>
+<td>Optional email and WhatsApp notification channels</td>
+<td><span style="background-color:#FFEB9C;color:#7F6000;padding:2px 8px;border-radius:4px;white-space:nowrap">🟡 In progress</span></td>
+<td>Email works: queued per notification when switched on, sent by <code>make notify-jobs</code> (needs SMTP and a cron). Web Push works on devices that switch it on in Settings, sent by the same job as email and removed on sign-out (PR #90; needs push keys on the server, tried in Chrome on a Mac only). WhatsApp needs a provider chosen by the customer</td>
+</tr>
+<tr>
+<td>Themes, background scenes, custom colour, school photo</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (saved on the server; photo upload removes location data)</td>
+</tr>
+<tr>
+<td>Profile, language, privacy and devices, linked accounts</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (name, phone, language, password, signed-in devices, Google link and unlink). Passkeys are later; Drive exports are listed here once Save to Drive is turned on</td>
+</tr>
+<tr>
+<td>Installable to phone home screen, with offline page</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (192 px, 512 px and maskable icons added)</td>
+</tr>
+</tbody></table>
+<h3 id="m1-master-setup">M1 Master Setup</h3>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Status</th>
+<th>Yet to complete</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>School profile: code, names, logo</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (edit permitted fields with a reason and change history; code and official email stay with EduNex). KPM logo waits for the customer</td>
+</tr>
+<tr>
+<td>Calendar, operating times and school plan</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (years, school week, terms, holidays; the school plan with units, coordinators, document tasks, clash checks, postponement with impact preview, cancelling, the overdue panel; spreadsheet import of an existing takwim)</td>
+</tr>
+<tr>
+<td>AI: extract school plan from uploaded documents</td>
+<td><span style="background-color:#FFEB9C;color:#7F6000;padding:2px 8px;border-radius:4px;white-space:nowrap">🟡 In progress</span></td>
+<td>Built: a PDF or photo is read into draft rows for review, with unclear readings flagged. Tested with a stand-in reader only; try it on a real takwim with the AI add-on (local Claude or a production key). Word files: save as PDF</td>
+</tr>
+<tr>
+<td>Programme reminders and meeting notices</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (T-30, T-7, event day, T+7 and the two-week meeting notice, in-app and by email via <code>make plan-jobs</code>; replaced on postponement, stopped on cancellation or when the document is in; one overdue notice). WhatsApp waits for the customer to choose a gateway; the minutes interval and overdue repeat frequency are still open decisions</td>
+</tr>
+<tr>
+<td>Staff approval, groups, reviewers and appointments</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (approval in M0; groups, reviewers per group, dated appointments with substitute and letter reference, history). Uploading the letter file itself is later</td>
+</tr>
+<tr>
+<td>Classes and shared pupil registry</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (classes per year, Class Teacher duty kept in step, Total = Islamic + Moral, class lists by the Class Teacher, moves and leavers keep history). Bulk import is with the setup checklist</td>
+</tr>
+<tr>
+<td>Master curriculum (DSKP) and school RPT</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (EduNex loads a DSKP from CSV or from the customer&#39;s curriculum workbook, and publishes it once its standards are approved; schools plan SPs into weeks and set targets, on screen or from an Excel file in the Import Centre). Who may edit the RPT is still an open customer decision: admins and the panel head for now</td>
+</tr>
+<tr>
+<td>Guided setup checklist, Excel and CSV import, data-quality checks</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (five-step checklist from the data; Excel/CSV import of staff, classes and pupils with preview and all-or-nothing confirm, from Excel templates, in the Import Centre, which also recognises each file&#39;s type; quality issues by severity, advisory ones resolved with evidence)</td>
+</tr>
+<tr>
+<td>Annual rollover, conflict checks, change history, handover</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (two-step reviewed rollover with provenance and safe retry; reviewed promotion with repeaters and leavers; clash checks when confirming events; profile and duty history; handover checklist)</td>
+</tr>
+<tr>
+<td>Versioned template library and document reference numbers</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (draft, preview, publish with the logo frozen; Word documents with the next reference number; series per document type, issued uniquely under concurrency, cancellations kept). PDF is printed from the preview; who approves templates is still to be decided (administrators for now)</td>
+</tr>
+</tbody></table>
+<h3 id="m2-timetable-and-smart-relief">M2 Timetable and Smart Relief</h3>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Status</th>
+<th>Yet to complete</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Time slots, teaching assignments, dated timetable versions</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Weekly views by teacher and class, teacher&#39;s week on phone</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Combined classes, multiple sessions, clash checks</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>Non-weekly recurrence and remedial flags wait for the customer&#39;s configuration choices (M2 §4)</td>
+</tr>
+<tr>
+<td>Publishing by Headteacher or GPK Pentadbiran only</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>—</td>
+</tr>
+<tr>
+<td>AI: read a timetable from a photo, image or PDF</td>
+<td><span style="background-color:#FFEB9C;color:#7F6000;padding:2px 8px;border-radius:4px;white-space:nowrap">🟡 In progress</span></td>
+<td>Scans, photos and PDFs are read into a draft for checking, and a checked import becomes a draft timetable version that replaces only the imported teachers&#39; lessons. Reads run in the background, so slow scans aren&#39;t cut off (PR #38). On a phone or in the app it opens with the camera, one photo per page (PR #60). Any staff member can scan their own timetable as their copy, used as their week when the school timetable gives them no lessons and otherwise compared with it, with differences sent to the timetable editors (PR #61). Neither yet tried on a real phone. Uses the local Claude CLI for development; has the Gemini key for production (PR #48) and the per-school AI add-on (PR #78); waits on a successful live Gemini run (the test server&#39;s key had run out of credits on 10 and 13 Dec) and AI add-on prices</td>
+</tr>
+<tr>
+<td>Teacher absence recording</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (absences also come from approved and emergency eGerak requests, M9)</td>
+</tr>
+<tr>
+<td>Dual-Mode relief: automatic and manual</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Six-period daily cap, configurable with audit trail</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Relief slip, WhatsApp notice, acknowledgement and completion</td>
+<td><span style="background-color:#FFEB9C;color:#7F6000;padding:2px 8px;border-radius:4px;white-space:nowrap">🟡 In progress</span></td>
+<td>Slip (print/PDF and Word), in-app notice with email copy, acknowledgement and completion work. WhatsApp waits for the customer&#39;s choice of gateway</td>
+</tr>
+<tr>
+<td>Timetable, relief and workload reports</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (weekly views for a teacher or class, the day&#39;s relief board, workload by teacher and version history; the week, the relief board and the workload report also come out as school-branded print pages (save as PDF) and Word files, never showing absence reasons; tested in a browser)</td>
+</tr>
+</tbody></table>
+<h3 id="m3-core-erph">M3 Core eRPH</h3>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Status</th>
+<th>Yet to complete</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>My eRPH list</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Six-section lesson plan</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Curriculum selection: Theme, Unit, Topic, SK, SP</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Save separate from submit; reflection locks all six sections</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Reviewer approval, with no self-approval</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Batch review</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Amendments as a new version</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Saturday Replacement</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Clone Past eRPH</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Carry Forward of postponed lessons</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Two progress measures side by side</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Combined-class lesson plans: one plan per shared lesson, each class with its own SPs, objectives, attendance, outcome and progress (D-04)</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Inspection passes</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Reminders for plans, reflections and reviews</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>In-app digests and email copies work. WhatsApp waits for the customer&#39;s choice of gateway</td>
+</tr>
+<tr>
+<td>Individual, daily and weekly PDF and Word exports</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>PDF is saved from the browser&#39;s print page. Save to Drive (optional, off by default) sits beside the Word downloads (PR #87)</td>
+</tr>
+<tr>
+<td>AI: draft planning content</td>
+<td><span style="background-color:#FFEB9C;color:#7F6000;padding:2px 8px;border-radius:4px;white-space:nowrap">🟡 In progress</span></td>
+<td>Suggestions work end to end, previewed and applied section by section (tried on the local Claude CLI). Production has the Gemini key (PR #48) and the per-school AI add-on (PR #78); waits on a successful live Gemini run (the test server&#39;s key had run out of credits on 10 and 13 Dec) and AI add-on prices</td>
+</tr>
+<tr>
+<td>Reusable lesson templates</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (personal templates; a teacher shares one with the school, a maintainer approves or rejects it with a reason in the M1 template library, and approved ones are offered to every teacher; tested in a browser). Maintainers are school administrators and the subject&#39;s Panel Head, never the author: to be confirmed with the customer</td>
+</tr>
+</tbody></table>
+<h3 id="m4-preschool-erph">M4 Preschool eRPH</h3>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Status</th>
+<th>Yet to complete</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Five-section daily plan</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Form chosen from class level, on a versioned preschool curriculum</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>The demo curriculum is illustrative; load the school&#39;s approved preschool repository before launch</td>
+</tr>
+<tr>
+<td>Aggregate attendance, confirmed by the teacher</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>Suggested counts from HEM daily attendance come with M8 (Phase 2)</td>
+</tr>
+<tr>
+<td>Editable activity reflections and Submit Final Daily Reflection</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Partial days recorded block by block</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>—</td>
+</tr>
+<tr>
+<td>M3 rules: review, amendment, progress, cloning, relief, inspection, exports</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>Preschool progress counts against the published preschool curriculum until the school sets its own targets. Relief covers preschool lessons that are on the published timetable</td>
+</tr>
+<tr>
+<td>AI: suggestions for each daily block</td>
+<td><span style="background-color:#FFEB9C;color:#7F6000;padding:2px 8px;border-radius:4px;white-space:nowrap">🟡 In progress</span></td>
+<td>Suggestions per block work end to end and are applied block by block (tried on the local Claude CLI). Production has the Gemini key (PR #48) and the per-school AI add-on (PR #78); waits on a successful live Gemini run (the test server&#39;s key had run out of credits on 10 and 13 Dec) and AI add-on prices</td>
+</tr>
+</tbody></table>
+<h2 id="phase-2-school-operations">Phase 2: School operations</h2>
+<p>Individual assessment (D-03) joins Phase 2 below. Its design is docs/design/assessments.md, with eight questions for the customer.</p>
+<p><strong>M9 eGerak, M8 Attendance and Student Affairs, M7 Meetings and M5 Co-curricular work end to end and are live</strong> (27 Nov 2026), and since 5 Dec 2026 (PR #47) show in production builds too: <code>LIVE_PHASE = 2</code> in src/data/modules.ts. Individual assessment (D-03) is live the same way since 30 Nov 2026, on synthetic instruments that can be released only in demo mode.</p>
+<h3 id="individual-pupil-assessment-d-03">Individual pupil assessment (D-03)</h3>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Status</th>
+<th>Yet to complete</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Preschool developmental assessment, PBD records and UASA marks per pupil, with pupil and class reports</td>
+<td><span style="background-color:#FFEB9C;color:#7F6000;padding:2px 8px;border-radius:4px;white-space:nowrap">🟡 In progress</span></td>
+<td>Works end to end on synthetic instruments: periods, class entry with distinct missing outcomes, bulk fill of empty cells, submit, validate and release by different people, amendments with reasons, linked evidence, pupil and class reports with Word, PDF and Excel exports, tested in a browser. Results also import from Excel through the Import Centre as drafts. The SuperAdmin loads, approves and retires instruments in the console, with new versions by copying. Waits on the customer&#39;s validated instruments (to load there) and answers to Q1–Q8 in the design</td>
+</tr>
+</tbody></table>
+<h3 id="m8-attendance-and-student-affairs-hem">M8 Attendance and Student Affairs (HEM)</h3>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Status</th>
+<th>Yet to complete</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Daily register and reminders</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (every pupil starts Not recorded; the Class Teacher marks and validates, with no approval queue; changes after validation need a reason and are logged; the school sets the deadline and <code>make hem-jobs</code> reminds the Class Teacher and tells PK HEM and the attendance coordinator; pupil totals count school days and keep unknown days apart; tested in a browser by e2e/hem-journey.spec.ts)</td>
+</tr>
+<tr>
+<td>Absence evidence recorded for guardians</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (recorded on the guardian&#39;s behalf for specific dates and decided per date; accepted makes a day Excused, never Present; every decision is kept and readings are logged; tested in a browser). Uploading the letter or MC file itself is not built yet</td>
+</tr>
+<tr>
+<td>Attendance follow-up alerts and draft warning letters</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (consecutive and cumulative unexcused counts with their dates; alerts only from warning rules the school&#39;s Headteacher adopts; one draft letter at a time per pupil, through the formal route; nothing sent automatically). The thresholds (3/10/17, 10/20/40) are the customer&#39;s candidates and need validating against official guidance (OD-21)</td>
+</tr>
+<tr>
+<td>Discipline cases and one-way guardian notices</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (report, investigation, verification by someone other than the reporter, actions per pupil, a minimal notice confirmed through the formal route and recorded once per guardian, referral to counselling; tested in a browser). Notices are delivered by the school; email and WhatsApp sending waits for SMTP and a gateway</td>
+</tr>
+<tr>
+<td>Restricted counselling records</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (counsellors only, closed by the database otherwise; individual and group sessions, follow-ups, referrals; PK HEM sees counts only). The Headteacher reads records read-only with a stated purpose that is logged: the school must confirm this policy</td>
+</tr>
+<tr>
+<td>RMT, assistance and welfare, SPBT, health, safety, HEM programmes</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (RMT recipients and meal days reconciled; welfare awards decided by someone other than whoever recorded them; SPBT stock from logged movements with a previewed batch issue, and titles and books received imported from Excel; health events with logged readings; safety cases; programmes from facts to proposal, delivery and report). SEGAK and BMI links wait for M5; meal and welfare eligibility rules are the school&#39;s</td>
+</tr>
+<tr>
+<td>Formal documents: Teacher, PK HEM, Headteacher</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (each submission frozen as a revision, stale decisions rejected, substitutes instead of self-approval, issue, delivery and acknowledgement recorded apart, corrections that replace the original only once confirmed, school-branded print and Word; tested in a browser)</td>
+</tr>
+<tr>
+<td>Safety and programme action verification</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (on the shared action service: the owner submits evidence, PK HEM, the Headteacher or an appointed verifier who isn&#39;t the owner verifies the latest evidence or returns it with a comment; tested in a browser)</td>
+</tr>
+<tr>
+<td>HEM readiness dashboard and exports</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (the HEM overview counts what needs attention with its source and no pupil detail; daily register and monthly attendance summary exports in print and Word)</td>
+</tr>
+<tr>
+<td>Suggested attendance count for eRPH</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (the eRPH and preschool plan screens show the class&#39;s daily register count for the lesson date, in planning and in the reflection, with whether the register is validated; the teacher chooses to use it, and a later register change never rewrites the plan)</td>
+</tr>
+<tr>
+<td>AI: HEM programme proposal and report drafts</td>
+<td><span style="background-color:#FFEB9C;color:#7F6000;padding:2px 8px;border-radius:4px;white-space:nowrap">🟡 In progress</span></td>
+<td>Suggestions from the programme&#39;s facts only, applied by hand to the document; tried with a stand-in writer only. Production has the Gemini key (PR #48) and the per-school AI add-on (PR #78); waits on a successful live Gemini run (the test server&#39;s key had run out of credits on 10 and 13 Dec) and AI add-on prices</td>
+</tr>
+</tbody></table>
+<h3 id="m9-egerak-staff-movement">M9 eGerak Staff Movement</h3>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Status</th>
+<th>Yet to complete</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Full-day, late, early, temporary exit and urgent requests, with proxy entry</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (drafts, explicit submission, edits to drafts, amendments as new revisions, cancellation; an approver or relief manager enters one for a teacher with a reason; private reasons seen only by the teacher, whoever entered it and approvers; tested in a browser by e2e/egerak-journey.spec.ts). Not built: evidence attachments and a link to a programme event</td>
+</tr>
+<tr>
+<td>Approval by the Headteacher and designated PK</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (Headteacher or a PK given the movement-approver duty; never one&#39;s own request, so the Headteacher&#39;s goes to a designated PK; rejection needs a reason; tested in a browser)</td>
+</tr>
+<tr>
+<td>Timetable impact and one coverage need per lesson, feeding M2 relief</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (a preview before approval; approval hands the absence to Smart Relief, which covers it by the school&#39;s policy; a lesson already uncovered by another absence is covered once; a day with no published timetable is shown as unresolved, never as no lessons)</td>
+</tr>
+<tr>
+<td>Whole-period cover for any overlap</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (any overlap needs the whole period; touching a boundary doesn&#39;t; the requested interval is kept as asked)</td>
+</tr>
+<tr>
+<td>Emergency cover while leave is pending</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (recorded at once by an approver or relief manager, covered urgently, awaiting review; rejecting it later keeps the cover; tested in a browser). A review deadline for emergencies is not yet a school setting</td>
+</tr>
+<tr>
+<td>Actual exit, arrival and return records, with corrections</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (teachers record their own; a time entered later needs a note; administrators check or correct with a reason and the original is kept; a late return warns the relief managers, an early return asks them to review duties still to come; tested in a browser). The 7-day limit for entering a past time is fixed, not yet a school setting</td>
+</tr>
+<tr>
+<td>Daily movement lists, unfilled cover, workload and dashboard</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (Today&#39;s movements with planned and actual times and unfilled lessons, a dashboard of what needs attention, a report over a period with print/PDF and Word copies that never show reasons; Home&#39;s Pending Approvals widget counts requests waiting for an approver). Relief workload per teacher stays in M2&#39;s relief report</td>
+</tr>
+</tbody></table>
+<h3 id="m7-meetings-briefings-and-follow-up-actions">M7 Meetings, Briefings and Follow-up Actions</h3>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Status</th>
+<th>Yet to complete</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Staff, management and special meetings, plus short briefings</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (the Headteacher, GPK Pentadbiran, PKs and Panel Heads call meetings with a chair, a recorder, invitees and the staff group the minutes go to; notices, postponement and cancellation keep the old time and the reason; urgent briefings skip the notice period and take a short summary instead of item-by-item minutes; tested in a browser by e2e/meetings-journey.spec.ts). Panel meetings are offered on screen once the Panel module arrives (Phase 3)</td>
+</tr>
+<tr>
+<td>Agendas, invitations, attendance, attachments and minutes</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (agendas, invitations, guests, attendance with nobody counted present by default, minutes by agenda item; meeting papers for those on the meeting, and files with the minutes, frozen with their revision and carried into a correction; tested in a browser)</td>
+</tr>
+<tr>
+<td>Recorder submits, Headteacher confirms</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (only the recorder writes and submits; every agenda item needs something recorded; the Headteacher confirms or returns with a comment, and a decision on an older revision is refused; when the Headteacher is the recorder, the GPK Pentadbiran confirms instead; tested in a browser)</td>
+</tr>
+<tr>
+<td>Automatic publishing and action sending on confirmation</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (confirming publishes the minutes at once to the meeting&#39;s staff group, or only to those on the meeting when it&#39;s confidential, and issues each decided action to its owner; tested in a browser)</td>
+</tr>
+<tr>
+<td>Action closure after evidence is verified</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (on the shared action service used by HEM: the owner submits evidence, the Headteacher or an appointed verifier who isn&#39;t the owner verifies it or returns it with a comment; postponing, reassigning, cancelling and reopening need a reason and are kept as history; <code>make meeting-jobs</code> reminds owners before deadlines and recorders of minutes due; tested in a browser)</td>
+</tr>
+<tr>
+<td>Action carry-forward and corrected versions</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (the organiser or chair carries unfinished actions from earlier meetings of the same type into a new one as the same action, never a copy; published minutes are corrected as a new revision with a reason, confirmed again before it replaces the published one; carry-forward tested in a browser)</td>
+</tr>
+<tr>
+<td>Action dashboard, meeting register, PDF and Word exports</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (outstanding, submitted, returned and published minutes, and actions issued, verified, awaiting verification, overdue, postponed and cancelled, each counted separately; completion states what it&#39;s measured against; meeting register and action matrix in print/PDF and Word, minutes in print/PDF and Word; the Headteacher sets when minutes and notices are due)</td>
+</tr>
+<tr>
+<td>AI: minutes and briefing drafts</td>
+<td><span style="background-color:#FFEB9C;color:#7F6000;padding:2px 8px;border-radius:4px;white-space:nowrap">🟡 In progress</span></td>
+<td>Suggestions from the recorder&#39;s notes, applied by hand to the draft; tried with a stand-in writer only. Production has the Gemini key (PR #48) and the per-school AI add-on (PR #78); waits on a successful live Gemini run (the test server&#39;s key had run out of credits on 10 and 13 Dec) and AI add-on prices</td>
+</tr>
+</tbody></table>
+<h3 id="m5-co-curricular">M5 Co-curricular</h3>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Status</th>
+<th>Yet to complete</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Units, advisors, Year 4 to 6 membership and positions</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (units per year in three categories; advisors with dates; members from the shared pupil registry; the database refuses a second principal unit in a category, and pupils missing one are listed; leaving a unit and ending a position keep the history). Members can also be imported from Excel in the Import Centre, with the same principal-unit rules</td>
+</tr>
+<tr>
+<td>Annual plans, tracking 12 meetings and 24 hours</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (objectives, targets and planned sessions, each checked against the school calendar; meetings held, hours, confirmed logs and pupils&#39; attendance counted separately; cancelled meetings never count; a warning, and an hourly <code>make koko-jobs</code> notice, when the plan can&#39;t reach the target)</td>
+</tr>
+<tr>
+<td>Weekly logs with attendance, pupil QR and photos</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (meetings numbered in order with cancellations kept; every pupil starts Not recorded; advisors&#39; presence apart from pupils&#39;; QR card codes check a rostered pupil in once; one to four photos with location data removed; frozen revisions; corrections keep the confirmed log counting; tested in a browser by e2e/koko-journey.spec.ts). Scanning with the phone camera is not built: the card&#39;s code is scanned by a reader or typed</td>
+</tr>
+<tr>
+<td>Proposals, letters, reports, finance and minutes</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (programmes and competitions with per-participant results; proposals, letters, permission forms, reports, financial reports and minutes with revisions, file attachments and corrections; money from receipt and payment rows, duplicate receipt numbers refused, wrong entries voided with a reason; a checklist where Not applicable needs a reason; tested in a browser).; scanned receipts attached to transactions, once, and not to a void entry</td>
+</tr>
+<tr>
+<td>Teacher, PK Kokurikulum, Headteacher route</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (weekly logs, documents and the PAJSK pack; a decision on an older revision is refused; PK Kokurikulum&#39;s own work is reviewed by the GPK Pentadbiran as recorded substitute; a confirmed proposal approves the programme and locks its budget; tested in a browser)</td>
+</tr>
+<tr>
+<td>Achievements and versioned PAJSK working calculation</td>
+<td><span style="background-color:#FFEB9C;color:#7F6000;padding:2px 8px;border-radius:4px;white-space:nowrap">🟡 In progress</span></td>
+<td>Evidence is proposed by advisors and decided by someone else; the six-element calculation, best two categories and extra-curricular score work, with a trace, and match the spec&#39;s worked example; the annual pack is versioned and reviewed. The official position, participation, achievement and extra-curricular lookup tables are not supplied, so every result is incomplete and the Headteacher can&#39;t finalise the pack until the customer provides validated tables (OD-31)</td>
+</tr>
+<tr>
+<td>SEGAK and BMI records</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (class entry with a check before saving; metres or centimetres and decimal commas converted; implausible readings refused; missing tests unknown, not zero; exemptions restricted and their reading logged; verification by another assessor; linked retests; a new SEGAK assessor duty; readings can also be imported from Excel with the same checks). BMI categories need validated age and sex norms, so none is shown</td>
+</tr>
+<tr>
+<td>Readiness dashboard, logbooks, batch exports, SPPB data preparation</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (the readiness overview, the review queue, unit logbooks, the units register, pupil summaries, the pack&#39;s SPPB-preparation CSV with SPPB status kept separately, and batch exports of weekly logs, documents or pupil summaries filtered by unit, class, document type and confirmation, previewed first with what is left out and why)</td>
+</tr>
+<tr>
+<td>AI: weekly report, competition report and proposal drafts</td>
+<td><span style="background-color:#FFEB9C;color:#7F6000;padding:2px 8px;border-radius:4px;white-space:nowrap">🟡 In progress</span></td>
+<td>Suggestions from the records&#39; facts and counts only, applied by hand; tried with a stand-in writer only. Production has the Gemini key (PR #48) and the per-school AI add-on (PR #78); waits on a successful live Gemini run (the test server&#39;s key had run out of credits on 10 and 13 Dec) and AI add-on prices</td>
+</tr>
+</tbody></table>
+<h2 id="phase-3-integration-and-insight">Phase 3: Integration and insight</h2>
+<p><strong>M6&#39;s first six features, annual subject panels with the six-folder hub, panel and curriculum committee meetings through M7, strategic plans, interventions and improvement programmes (30 Nov 2026), the panel report route, aggregate PBD and UASA analysis and the curriculum dashboard (5 Dec 2026), Officer Presentation Mode, formal presentations and the AI slide builder, and the M10 School Dashboard, Task Centre, unified review inbox, Document Centre, reporting packs, notification overview and translated metric definitions (6 and 7 Dec 2026), work end to end and are live</strong>, released early through <code>EARLY_MODULES</code> (hidden in production builds unless <code>VITE_HIDE_EARLY_RELEASES=false</code>); the Subject Panel app shows only its built pages. Every Phase 3 feature is built (8 Dec 2026).</p>
+<h3 id="m6-curriculum-subject-panels-and-presentation">M6 Curriculum, Subject Panels and Presentation</h3>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Status</th>
+<th>Yet to complete</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Annual panels and six-folder hub</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (panels per subject and school year; dated appointments, with the Panel Head and Secretary duties given and ended with them; the six default folders and subfolders; files in PDF, Word, Excel, PowerPoint or image form with revisions, type, language, tags, validity dates and access for all staff, the panel or its leaders only; search; archiving with a reason; last year&#39;s people and subfolders proposed, never copied, for a new year; leaders-only downloads logged; tested in a browser).</td>
+</tr>
+<tr>
+<td>Curriculum committee meetings through M7</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (a school-wide curriculum committee meeting type, called by the Headteacher or GPK Pentadbiran and never put in a panel; panel meetings belong to their panel, are called by its Panel Head or the leaders, invite its current members and let them read the published minutes; the hub shows each panel&#39;s Module 7 meetings with minutes status and open and overdue actions, and the committee&#39;s separately; hub files name the meeting they belong to and can be found by it; meetings, minutes and actions stay one record in Module 7; tested in a browser)</td>
+</tr>
+<tr>
+<td>Strategic plans, interventions, PInTaS, OPPM, programme documents</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (structured plans beside their documents: issue and baseline, objective, target indicator with baseline and target, actions with the staff responsible, who record their progress, milestones, resources, outcomes and evaluation; completion only with findings, cancellation only with a reason; improvement programmes with a date held as a draft school-plan event (Module 1 sends the T-30, T-7, event-day and T+7 reminders once the school confirms it; cancelling stops unsent ones), target classes, a budget and money from transaction rows that are voided, never edited, and other panels they are shared with, recorded once; proposal, report and evidence documents linked from the hub; tested in a browser). Approving proposal and report documents is the panel report route</td>
+</tr>
+<tr>
+<td>Panel report route</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (a panel member or the Secretary submits; the Panel Head reviews, the PK Pentadbiran reviews and the Headteacher confirms, each on the exact revision, checked when they decide; nobody decides their own report or two stages of one submission; conflicted or vacant stages wait for a substitute named by the Headteacher or PK Pentadbiran, recorded with who named them and when; corrections repeat the whole route with a reason and field-by-field changes, the original staying in force until the correction is confirmed; only the confirmed version is printed or exported, with a mark for each stage that succeeded; hub files never get these marks). Not yet covered by a browser journey</td>
+</tr>
+<tr>
+<td>Aggregate PBD and UASA analysis</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (class and year summaries, never pupil marks; UASA and PBD kept apart, each analysis with its own bands, PBD levels counted, not turned into marks; every row keeps pupils, assessed, absent and not assessed, and must add up; figures typed in or read from an Excel file in the panel&#39;s hub through a column mapping and a preview of what doesn&#39;t add up, saved with the file revision they came from; published only once someone other than the person who entered the figures validates them; corrections supersede, withdrawals need a reason). Only .xlsx is read; not yet covered by a browser journey</td>
+</tr>
+<tr>
+<td>Curriculum dashboard</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (each panel&#39;s year on one page: teaching coverage from the two eRPH measures class by class, with counts and denominators, totals adding counts rather than averaging percentages, classes without RPT targets shown as No target configured and overdue SPs counted; meetings held, upcoming and not recorded, minutes waiting, open and overdue actions; plans by status with targets, outcomes shown as not recorded until they are, milestones and plans without evidence, a shared programme counted once under its owner; panel reports by status; published analyses with assessed of population; a needs-attention list linking to the records; leaders see every panel, other staff their own; the period, school week and data-as-of time shown, in one payload ready for presentation snapshots). Not yet covered by a browser journey</td>
+</tr>
+<tr>
+<td>Officer Presentation Mode with frozen snapshots</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (the curriculum dashboard as six full-screen slides, live or from a frozen snapshot that the database never lets change or be deleted; Live or Frozen with the data-as-of time on every slide; no editing controls or record links; snapshots seen by their creator, leaders and staff on every panel in them; in the Presentation app, released early with the Subject Panel). Read-only officer links wait on the school&#39;s policy. Not yet covered by a browser journey</td>
+</tr>
+<tr>
+<td>Formal presentations, PowerPoint and PDF export</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (decks built from a frozen snapshot you may open, with chosen sections, audience and language; figures from the snapshot only, staff writing titles, notes, text and Recommendations slides labelled as proposals; each slide lists its sources; every submission frozen as a revision that the PK Pentadbiran reviews and the Headteacher confirms, each decision naming the revision; nobody decides their own deck or two stages, with substitutes for conflicted or vacant stages; any edit repeats the route; changed records behind the snapshot block confirmation until the figures are refreshed or the Headteacher records why they stand; editable PowerPoint with native tables and chart and a print page for PDF, only the confirmed revision carrying review and confirmation marks and anything else marked draft; revising keeps the confirmed revision in force; in the Presentation app, released early with the Subject Panel). Not yet opened in PowerPoint itself; not yet covered by a browser journey</td>
+</tr>
+<tr>
+<td>AI: slide builder</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (in a draft formal presentation, suggested titles, short notes, one-for-one rephrased points and up to five recommendations labelled as proposals, in the deck&#39;s language; the AI sees only the slides&#39; aggregate figures and names, never pupil, student affairs or health data; suggestions mentioning a figure not on their slide are held back with the reason; nothing saved until the author applies and saves, then reviewed and confirmed as any deck; applied slides marked AI-assisted, kept through refresh and named in the PowerPoint notes; each request logged as slide_draft; AI off or failing leaves manual editing). Not yet run with Gemini; not yet covered by a browser journey</td>
+</tr>
+</tbody></table>
+<h3 id="m10-integrated-dashboard-task-centre-and-document-centre">M10 Integrated Dashboard, Task Centre and Document Centre</h3>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Status</th>
+<th>Yet to complete</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>School Dashboard with drill-down</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (setup, teaching and eRPH, subject panels, meetings, co-curricular, HEM and movements on one page, each section the owning module&#39;s own summary under its own permission check and left out entirely when not permitted; counselling case counts never shown; a failing source Unavailable with the reason while the rest load; ratios as counts with denominators, added rather than averaged, and No target configured instead of 0%; every card linking to its records; optional period; the data-as-of time shown; in the Reports app, released early). Not yet covered by a browser journey</td>
+</tr>
+<tr>
+<td>Task Centre</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (each person&#39;s work read from thirteen sources through their own modules and permission checks: school-plan tasks, shared actions, eRPH plans, reflections, referred-back lessons and reviews, the Class Teacher&#39;s daily register until validated, co-curricular weekly logs of the units you advise, minutes, relief duties, movement requests, panel reports, formal presentations, HEM formal documents, co-curricular reviews and assessment validation; to do, correction, review, waiting and team items in seven views; each links to its module, nothing completes from the list, overdue is worked out from the due date or the register deadline, a failing source is named, and no movement reasons or pupil names are shown; in the Tasks app, released early). Manual tasks wait on the school&#39;s decision about who may assign work; not yet covered by a browser journey</td>
+</tr>
+<tr>
+<td>Unified review inbox</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (every decision waiting for you from ten sources: eRPH, co-curricular weekly logs, documents and PAJSK packs, panel reports, formal presentations, minutes, HEM formal documents, movement requests and action evidence; each shows its stage, author, revision and anything blocking approval, and links to its record; approving or returning runs the owning module&#39;s own review action on the revision you saw, so every stage is kept and a changed revision is refused; nobody decides their own work or another school&#39;s; batches report each item, and a refusal never undoes the others; returning needs a comment; school-plan documents and assessment results are linked to their own modules; in the Tasks app, released early). Not yet covered by a browser journey</td>
+</tr>
+<tr>
+<td>Document Centre with permission-checked search</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (one search across eight sources: Subject Panel files, co-curricular and HEM formal documents, minutes, panel reports, formal presentations, panel plans and the PAJSK pack, each read through its own module&#39;s permission checks; nothing you can&#39;t open is listed, not even its name or a count; every word must match; filters by kind and to versions in force; each result links to its authoritative version, nothing is copied; a failing source is named; the Home Recent documents widget reads it; in the Documents app, released early; PR #62). Not yet covered by a browser journey</td>
+</tr>
+<tr>
+<td>Reporting packs and school-branded exports</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (a pack freezes the School Dashboard figures with their definition versions and the documents its maker may see for a period with exact revisions and statuses; preview first, with what isn&#39;t in force and what was left out named; the pack, its manifest and its school-branded Word file are saved together, with a print page for PDF; in the pack&#39;s language; a pack confirms nothing, only its maker opens it, and opening it labels what has changed since; in the Reports app, released early; PR #63). Pack layouts and limits (400 days, 500 documents) are defaults until the school decides; Save to Drive is offered beside the Word file (PR #87); not yet covered by a browser journey</td>
+</tr>
+<tr>
+<td>Notification overview with delivery outcomes, help and guides</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (for the Headteacher and school administrators: in-app, read, acknowledged and email delivery counted separately, never as approval or completion; recipients per notification; emails that failed or waited over an hour listed for follow-up, with Send again; confidential case titles withheld and addresses taken out of errors; everyone&#39;s notifications show their email outcome; Help &amp; Support with the Phase 1 Quick Guide shipped with the app, notification states explained and who to ask; in the Reports app, released early; PR #64). WhatsApp outcomes wait on the customer&#39;s gateway; quiet hours and escalation recipients aren&#39;t built; not yet covered by a browser journey</td>
+</tr>
+<tr>
+<td>Versioned metric definitions, with stale data labelled</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (each School Dashboard card names its definition: version, effective date, source, what is counted, date basis, exclusions and who sees it, listed at <code>GET /api/school-dashboard/metrics</code>; reporting packs keep each figure&#39;s definition version and label figures whose definition has changed since (PR #63); definitions shown in Malay, Tamil and Chinese on the dashboard and in packs, falling back to English for a changed phrase (PR #65)). Tamil and Chinese wait on a native speaker&#39;s review</td>
+</tr>
+</tbody></table>
+<h3 id="m11-question-bank-and-assessment-builder">M11 Question Bank and Assessment Builder</h3>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Status</th>
+<th>Yet to complete</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Question contribution with answers, rubrics, links and rights declaration</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (a teacher&#39;s own questions in My Questions, each with its answer key or rubric and an optional explanation, linked to the school&#39;s published DSKP from theme to SP and shown as a tree in the curriculum&#39;s language, with up to six pictures in order with caption, screen-reader description and the source of any picture the author didn&#39;t make, served only through the question&#39;s permission check; original or adapted with permission, declared on every revision; drafts may be unfinished with a checklist of what is left; submitting locks the revision, recalling opens a new one, and only questions never submitted can be deleted; difficulty, Bloom level and intended use are labelled as the author&#39;s judgement; in the Question Bank, released early; PR #66). Reviewers see questions with the same wording as candidates to judge (PR #67); the import template is not built yet; not yet covered by a browser journey</td>
+</tr>
+<tr>
+<td>Objective, matching, fill-in-the-blank, short, structured and subjective types</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (one canonical content shape for seven types: objective with one answer or more, matching, fill in the blank, short answer, structured with parts and essay; each declares how it may be marked (automatic exact or part marks only where a fixed key exists, otherwise the teacher, by rubric where required) and what must be complete before submitting: choices and correct answers, every item matched once, accepted answers for each blank, part marks and rubric criteria adding up to the question&#39;s marks; Jawi written right to left; PR #66). Marking pupils&#39; answers waits for Phase 2 online practice; not yet covered by a browser journey</td>
+</tr>
+<tr>
+<td>Panel review, publishing, and private, school and shared scopes</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (two stages on one exact revision, never by its author: the subject panel&#39;s Head or Secretary at the author&#39;s school starts a review (the author can then no longer recall it), accepts, or returns or rejects with a comment the author sees; accepting publishes a school-bank question and leaves a shared one waiting for an EduNex reviewer, appointed and ended by the SuperAdmin for a subject and language from any school, who publishes, returns or rejects it without seeing the author or school; private questions stay with their author; Search Bank lists published questions from the school bank and the shared bank by words, bank, year, type and difficulty, showing another school&#39;s content and pictures only; withdrawal with a reason by the author, the panel for the school bank or an EduNex reviewer for the shared bank; a correction supersedes the published revision once reviewed; questions with the same wording shown to the reviewer; each decision notifies the author; PR #67). Not yet covered by a browser journey</td>
+</tr>
+<tr>
+<td>Practice set builder linked from eRPH</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (from the author&#39;s own eRPH lesson, with its curriculum, language and taught SPs filled in and the lesson left unchanged, or from scratch: SK and SP with their descendants, 5 to 10 questions, an easy, moderate and challenging mix, question types and optionally the author&#39;s own unpublished questions; proposals take published shared then school questions, fill each difficulty&#39;s quota and report shortfalls without substituting; reorder, replace, remove, add and set marks; drafts only for their maker; issuing pins each exact revision and locks the set and the author&#39;s own drafts in it; a corrected or withdrawn bank question blocks a draft until replaced and never changes an issued set; copy makes a new draft from current revisions; pupil copy without answers and a separate answer key, exported as school-branded PDF or Word since PR #71; PR #68). The exam composer, Set A and B, and PDF and Word export are separate rows; not yet covered by a browser journey</td>
+</tr>
+<tr>
+<td>Exam composer with confidential papers</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (Question Bank → Exam Papers: sections with titles and instructions, time, target marks, instructions to candidates, the SK and SP to cover and a difficulty mix stated as design, not quality; questions proposed per section from published banks with shortfalls shown, or chosen by hand, reordered, moved between sections and given marks; before submitting, marks against the target, a coverage table naming uncovered SK and SP, and blocking problems (empty section, marks mismatch, incomplete or changed question); confidential until confirmed to the author, named co-setters and whoever is deciding it, with leaders seeing only title and stage to name substitutes; the subject panel&#39;s Head reviews (the Secretary when the Head set it), then the GPK Pentadbiran confirms (the customer&#39;s PK Kurikulum; EduNex has no separate duty), never a setter or someone on another stage, each decision on the exact revision; refer back with a comment, withdraw, delete a draft, copy; confirming pins each revision and locks the paper; question paper with the school, SULIT and DRAFT until confirmed, never answers, and a separate answer key; PR #69). Set A and B and PDF and Word export are the next row; not yet in the Task Centre or review inbox; not yet covered by a browser journey</td>
+</tr>
+<tr>
+<td>Separate answer keys, Set A and B, PDF and Word export</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (Set B of a confirmed paper, made once by a setter and removable: questions reordered within sections and objective options reordered only where safe, keeping options that refer to others, numeric runs and matching columns in order; an answer map of Set B and Set A numbers and answer letters, with why options were kept and that a reorder isn&#39;t a claim of equal difficulty; question paper and separate answer key, Set A or B, as a print page saved as PDF or an editable Word file, with the school&#39;s name and logo, SULIT and DRAF until confirmed for exam papers, a draft mark on unissued practice sets, never answers on the paper, and a Word note that edits outside EduNex change nothing; exports only for those who see the paper, each logged in the audit trail; PR #71). Versioned school paper templates are not built; not yet covered by a browser journey</td>
+</tr>
+<tr>
+<td>AI: question, answer, distractor and rubric drafts</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (with the AI add-on, the question editor suggests a whole question, an answer key, more wrong options for objective questions or a rubric, from the linked SKs and SPs and what the teacher wrote, never pupil data; the suggestion is previewed with the usual checklist problems, nothing changes until applied and nothing is saved until the teacher saves; a revision saved from the teacher&#39;s own suggestion is marked AI-assisted for reviewers and later revisions keep it; every request logged, failures change nothing; PR #77). A successful live Gemini call is not yet confirmed (Gemini was over capacity on 8 Dec); not yet covered by a browser journey</td>
+</tr>
+</tbody></table>
+<h2 id="phase-4-usage-analytics">Phase 4: Usage analytics</h2>
+<p><strong>Added 6 Dec 2026 at the customer&#39;s request, as the final phase:</strong> it starts only when every flow in Phases 1 to 3 is completed. It shows the customer how schools use EduNex: active staff, sign-ins and sign-outs, imports, AI requests per person and per school, and what goes wrong. Design and questions for the customer: usage-analytics.md. On 21 Dec it was narrowed to a proposed first release (4.1): a SuperAdmin Usage page built from records already kept, plus failed sign-ins and which app was used, about 3–4 days. AI use per person, module opens and a Headteacher view follow only if the customer asks. Not yet agreed or priced.</p>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Status</th>
+<th>Yet to complete</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Usage events: sign-ins (successful and failed), sign-outs, the app used (web, Android, iOS), imports and downloads</td>
+<td><span style="background-color:#FFEB9C;color:#7F6000;padding:2px 8px;border-radius:4px;white-space:nowrap">🟡 In progress</span></td>
+<td>Built (PR #92): the days each member uses EduNex (with past days filled in from sign-ins and record changes), failed sign-ins without what was typed, and the app that signed in. Imports are counted from the import records. Sign-outs and downloads aren&#39;t counted separately. Waits on the customer agreeing the defaults and the privacy line</td>
+</tr>
+<tr>
+<td>Nightly daily totals per school, with backfill from existing records and a 90-day limit on raw events</td>
+<td><span style="background-color:#E0E0E0;color:#424242;padding:2px 8px;border-radius:4px;white-space:nowrap">⚪ Yet to start</span></td>
+<td>—</td>
+</tr>
+<tr>
+<td>SuperAdmin Usage tab: overview, 12-month trend, schools table with a Dropping flag, one school&#39;s detail, CSV</td>
+<td><span style="background-color:#FFEB9C;color:#7F6000;padding:2px 8px;border-radius:4px;white-space:nowrap">🟡 In progress</span></td>
+<td>Built (PR #92), off unless <code>EDUNEX_USAGE_ANALYTICS=true</code>: overview against the previous 7 days, a 12-week trend, schools table with search, Dropping flag and CSV, and one school&#39;s detail; counts only. Waits on the customer agreeing the defaults (counts only, Dropping at 40% below the 4-week average, no weekly email)</td>
+</tr>
+<tr>
+<td>AI use per person: requests started, succeeded and failed, by feature, with tokens and estimated cost</td>
+<td><span style="background-color:#E0E0E0;color:#424242;padding:2px 8px;border-radius:4px;white-space:nowrap">⚪ Yet to start</span></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Whether AI suggestions were applied, partly applied or discarded</td>
+<td><span style="background-color:#E0E0E0;color:#424242;padding:2px 8px;border-radius:4px;white-space:nowrap">⚪ Yet to start</span></td>
+<td>—</td>
+</tr>
+<tr>
+<td>My AI use for each person, and the school&#39;s AI use page for the Headteacher</td>
+<td><span style="background-color:#E0E0E0;color:#424242;padding:2px 8px;border-radius:4px;white-space:nowrap">⚪ Yet to start</span></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Headteacher usage view for their own school (optional)</td>
+<td><span style="background-color:#E0E0E0;color:#424242;padding:2px 8px;border-radius:4px;white-space:nowrap">⚪ Yet to start</span></td>
+<td>—</td>
+</tr>
+</tbody></table>
+<h2 id="all-phases-shared-requirements">All phases: Shared requirements</h2>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Status</th>
+<th>Yet to complete</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>School separation</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (every table holding school data has forced row-level security with a policy, document template versions following their template since PR #88; views run with the caller&#39;s rights; schema tests fail on any new school table without it, and on any table without a school that is not on the reviewed person-level and platform list)</td>
+</tr>
+<tr>
+<td>Permission checks on the server</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (of 689 API routes, 27 reviewed open ones: health, landing-page plans, sign-in and recovery, registration with its tokens, invitations and inspection passes; every other route needs a school member, a SuperAdmin, a signed-in person or an inspection pass; a test fails on any unguarded route not on the reviewed list, keeps SuperAdmin routes SuperAdmin-only and checks every page, download and export refuses a signed-out request; PR #88)</td>
+</tr>
+<tr>
+<td>Approval routes, no self-approval, stale versions rejected</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (eRPH, HEM formal documents, co-curricular, meeting minutes, panel reports, question review, exam papers and slide decks each refuse self-approval and decisions on an older revision; a substitute steps in when an approver is away all day, has left or has lost the duty; checked across Phase 3 in PR #88)</td>
+</tr>
+<tr>
+<td>Corrections as linked versions</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (eRPH amendments, HEM documents, co-curricular documents and logs, meeting minutes, panel reports, assessment analyses, exam papers, slide decks and PAJSK packs correct a confirmed record by a linked new version; school-plan events change only by postponing or cancelling with a note; checked in PR #88)</td>
+</tr>
+<tr>
+<td>Records archive and three-year gallery</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (eRPH &gt; Records Gallery: my lesson and preschool plans by school year for the current year and the two before it; the Archive of every year and every teacher, read and download only, for the Headteacher and administrators; my own plans from a former school, read-only, with a copy into a new draft that notes where it came from. Nothing is deleted. PRs #84, #85)</td>
+</tr>
+<tr>
+<td>Cloud storage, PDF and Word exports, optional Google Drive export</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (uploads are kept on the server, the authoritative copy, with each file&#39;s size and SHA-256; <code>app.tools.check_files</code> reports any file missing or changed; PDF and Word exports are made from the records on request; Save to Drive beside everyday Word exports uploads from the person&#39;s browser to their own Drive with drive.file access, never Student Affairs, attendance, assessment, PAJSK/SEGAK or exam papers; results are listed in Settings and for administrators in School administration. PR #87). Drive is off until the Drive API is enabled and <code>EDUNEX_DRIVE_EXPORT=true</code></td>
+</tr>
+<tr>
+<td>Dashboard, email and WhatsApp notifications</td>
+<td><span style="background-color:#FFEB9C;color:#7F6000;padding:2px 8px;border-radius:4px;white-space:nowrap">🟡 In progress</span></td>
+<td>In-app, email and Web Push work (email needs an SMTP account and a cron; Web Push needs push keys on the server, PR #90); WhatsApp waits for a gateway. See Home, Settings and Notifications</td>
+</tr>
+<tr>
+<td>Restricted records, with every view logged</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (Views, downloads and exports of restricted records are logged in Student Affairs (discipline, counselling with its purpose, absence evidence, welfare and health, formal documents), SEGAK exemptions, Assessments (results, evidence files, pupil and class reports) and leaders-only panel files. The Headteacher reviews the log in School administration &gt; Access log: who, what, when and the purpose given, filtered by date, person, area and action, with a CSV download; counselling entries name no pupil, and reading the log is itself recorded. Phase 3 adds no new reads of restricted pupil records: assessment analysis uses totals only, the Document Centre and reporting packs go through each module&#39;s own checks, and HEM documents and leaders-only panel files are already logged; checked in PR #88)</td>
+</tr>
+<tr>
+<td>Audit trail</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (every table, except a few exempt ones such as sign-in secrets and counselling records, records who changed it, their membership, before and after, the reason given, the request id and the address; new tables are covered automatically; exports and downloads are logged; restricted views are in the access log)</td>
+</tr>
+<tr>
+<td>Retry and double-tap safety</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (Carry Forward, notifications and creating a lesson plan are safe to repeat: a repeat opens the same plan)</td>
+</tr>
+<tr>
+<td>Language support across all scripts</td>
+<td><span style="background-color:#FFEB9C;color:#7F6000;padding:2px 8px;border-radius:4px;white-space:nowrap">🟡 In progress</span></td>
+<td>Phase 1 screens are in BM, English, Tamil and Chinese; the Tamil and Chinese drafts need review. Exports were checked in Word, PowerPoint, Excel and the browser with Tamil, Chinese and Jawi: Jawi reads right to left in PDF, Word and PowerPoint since PR #89; not yet tried in Office on Windows</td>
+</tr>
+<tr>
+<td>AI add-on: subscription, on/off control and usage records</td>
+<td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
+<td>— (per-school periods turned on, invoiced and switched off by the SuperAdmin; AI use by feature from the AI request log; prices still to be set, PR #78)</td>
+</tr>
+</tbody></table>
+<h2 id="outside-the-agreed-requirements">Outside the agreed requirements</h2>
+<p>These exist in the code, but the customer&#39;s specs don&#39;t ask for them. They are listed in section 10 of the Requirements Document for discussion, so they aren&#39;t counted above.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Status</th>
+<th>Yet to complete</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Android and iOS apps</td>
+<td><span style="background-color:#FFEB9C;color:#7F6000;padding:2px 8px;border-radius:4px;white-space:nowrap">🟡 In progress</span></td>
+<td>Connected to the real API with bearer tokens (<code>VITE_API_BASE_URL</code>). Not yet tried on a real device</td>
+</tr>
+<tr>
+<td>Messages: inbox, sent, complaints</td>
+<td><span style="background-color:#FFEB9C;color:#7F6000;padding:2px 8px;border-radius:4px;white-space:nowrap">🟡 In progress</span></td>
+<td>Hidden from the app (no menu entry; <code>/messages</code> goes Home) until there is a messaging API: the page shows sample data only. Confirm with the customer whether it stays in scope</td>
+</tr>
+</tbody></table>
+
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,376 @@
+/* Shared print styles for the EduNex PDF documents (A4). */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Zilla+Slab:wght@600;700&display=swap');
+
+:root {
+  --ink: #1c1b2e;
+  --muted: #6e6c80;
+  --blue: #010066;
+  --blue-dark: #010066;
+  --red: #cc0001;
+  --yellow: #ffcc00;
+  --maroon: #6d0f1a;
+  --gold: #d4a73a;
+  --orange: #f97316;
+  --line: #ece6da;
+  --soft: #faf7f0;
+}
+
+@page {
+  size: A4;
+  margin: 18mm 16mm 20mm;
+}
+@page cover {
+  margin: 0;
+}
+
+* {
+  box-sizing: border-box;
+}
+html {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+body {
+  margin: 0;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 10.5pt;
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+/* ---------- cover ---------- */
+.cover {
+  page: cover;
+  height: 297mm;
+  padding: 34mm 22mm 24mm;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  color: #fff;
+  background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.045) 0 14px, transparent 14px 32px), var(--blue);
+  break-after: page;
+}
+.cover .brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: 'Zilla Slab', Georgia, serif;
+  font-variant-caps: small-caps;
+  font-weight: 700;
+  font-size: 26pt;
+}
+.cover .brand span {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  color: var(--blue);
+  background: var(--yellow);
+  font-size: 20pt;
+}
+.cover .brand svg {
+  width: 56px;
+  height: 64px;
+  flex: none;
+}
+/* Songket border: gold diamonds on maroon. */
+.cover::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 78mm;
+  height: 14px;
+  background:
+    linear-gradient(135deg, var(--gold) 25%, transparent 25%) -7px 0 / 14px 14px,
+    linear-gradient(225deg, var(--gold) 25%, transparent 25%) -7px 0 / 14px 14px,
+    linear-gradient(315deg, var(--gold) 25%, transparent 25%) 0 0 / 14px 14px,
+    linear-gradient(45deg, var(--gold) 25%, transparent 25%) 0 0 / 14px 14px,
+    var(--maroon);
+}
+.cover h1 {
+  font-size: 34pt;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin: 46mm 0 6mm;
+  color: #fff;
+  break-before: avoid;
+}
+.cover .subtitle {
+  font-size: 14pt;
+  color: #d6d8f5;
+  max-width: 140mm;
+}
+.cover .meta {
+  margin-top: auto;
+  font-size: 10pt;
+  color: var(--ink);
+  background: #fff;
+  border-radius: 14px;
+  padding: 12px 16px;
+}
+
+/* ---------- headings & text ---------- */
+h1 {
+  font-size: 22pt;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  margin: 0 0 4mm;
+  color: var(--blue);
+  break-before: page;
+}
+h1 .num {
+  display: inline-block;
+  color: var(--red);
+  margin-right: 8px;
+}
+.lead {
+  font-size: 12pt;
+  color: var(--muted);
+  margin: 0 0 6mm;
+}
+h2 {
+  font-size: 14pt;
+  margin: 8mm 0 2mm;
+  break-after: avoid;
+}
+h3 {
+  font-size: 11.5pt;
+  margin: 5mm 0 1mm;
+  break-after: avoid;
+}
+p {
+  margin: 0 0 3mm;
+}
+a {
+  color: var(--blue-dark);
+}
+code,
+kbd {
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 9pt;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 0 4px;
+}
+ul,
+ol {
+  margin: 0 0 3mm;
+  padding-left: 6mm;
+}
+li {
+  margin-bottom: 1.2mm;
+}
+
+/* Numbered steps whose numbers match the orange badges on the screenshots. */
+ol.marks {
+  list-style: none;
+  padding-left: 0;
+  counter-reset: mark;
+}
+ol.marks > li {
+  counter-increment: mark;
+  position: relative;
+  padding-left: 9mm;
+  margin-bottom: 2mm;
+  break-inside: avoid;
+}
+ol.marks > li::before {
+  content: counter(mark);
+  position: absolute;
+  left: 0;
+  top: 0.2mm;
+  width: 6mm;
+  height: 6mm;
+  border-radius: 50%;
+  background: var(--orange);
+  color: #fff;
+  font-weight: 800;
+  font-size: 9pt;
+  line-height: 6mm;
+  text-align: center;
+}
+/* Plain numbered how-to steps. */
+ol.steps {
+  padding-left: 0;
+  list-style: none;
+  counter-reset: step;
+}
+ol.steps > li {
+  counter-increment: step;
+  position: relative;
+  padding-left: 9mm;
+  margin-bottom: 2mm;
+  break-inside: avoid;
+}
+ol.steps > li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0.2mm;
+  width: 6mm;
+  height: 6mm;
+  border-radius: 6px;
+  background: var(--blue);
+  color: #fff;
+  font-weight: 800;
+  font-size: 9pt;
+  line-height: 6mm;
+  text-align: center;
+}
+
+/* ---------- figures ---------- */
+figure {
+  margin: 3mm 0 5mm;
+  break-inside: avoid;
+}
+figure img {
+  display: block;
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+figure.narrow img {
+  width: 62%;
+  margin: 0 auto;
+}
+figure.small img {
+  width: 46%;
+  margin: 0 auto;
+}
+figcaption {
+  font-size: 9pt;
+  color: var(--muted);
+  margin-top: 2mm;
+  text-align: center;
+}
+.phones {
+  display: flex;
+  gap: 8mm;
+  justify-content: center;
+  break-inside: avoid;
+}
+.phones figure {
+  width: 62mm;
+  margin: 3mm 0 5mm;
+}
+
+/* ---------- callouts ---------- */
+.box {
+  border-radius: 10px;
+  padding: 3mm 4mm;
+  margin: 3mm 0 4mm;
+  break-inside: avoid;
+  border-left: 4px solid;
+}
+.box p:last-child,
+.box ul:last-child {
+  margin-bottom: 0;
+}
+.box > strong:first-child {
+  display: block;
+  margin-bottom: 1mm;
+}
+.tip {
+  background: #eef4ff;
+  border-color: var(--blue);
+}
+.note {
+  background: #fff7e6;
+  border-color: #e0a21b;
+}
+.warn {
+  background: #fdecec;
+  border-color: #e5484d;
+}
+
+/* ---------- tables ---------- */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 2mm 0 5mm;
+  font-size: 9.5pt;
+  break-inside: avoid;
+}
+th,
+td {
+  text-align: left;
+  vertical-align: top;
+  padding: 2mm 2.5mm;
+  border-bottom: 1px solid var(--line);
+}
+th {
+  background: var(--soft);
+  font-weight: 700;
+}
+tr {
+  break-inside: avoid;
+}
+.pill {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 0 8px;
+  font-size: 8.5pt;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.pill.draft { background: #e7e9f0; color: #3c4258; }
+.pill.submitted { background: #e6e6f7; color: #010066; }
+.pill.reflection { background: #fff4cc; color: #7d5b00; }
+.pill.approved { background: #e3f5ea; color: #0b6e3b; }
+.pill.referred { background: #fde3e3; color: #b80001; }
+
+/* ---------- contents ---------- */
+.toc {
+  break-before: page;
+}
+.toc ol {
+  list-style: none;
+  padding: 0;
+  columns: 1;
+}
+.toc li {
+  display: flex;
+  gap: 4mm;
+  padding: 2.2mm 0;
+  border-bottom: 1px dashed var(--line);
+  font-size: 11pt;
+}
+.toc li span {
+  color: var(--blue);
+  font-weight: 800;
+  width: 8mm;
+}
+.toc a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.keep {
+  break-inside: avoid;
+}
+.two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6mm;
+}
+
+/* ---------- diagrams (architecture document) ---------- */
+.diagram {
+  margin: 3mm 0 5mm;
+  padding: 4mm;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fbfcff;
+  break-inside: avoid;
+  text-align: center;
+}
+.diagram svg {
+  max-width: 100%;
+  height: auto;
+}
+.diagram .mermaid {
+  font-size: 13px;
+}

@@ -1,13 +1,12 @@
-# EduNex design wireframes
+# EduNex documentation and design options
 
-Static design options for the EduNex school planner. Open `index.html` to compare all ten designs.
+The public EduNex documentation: open `index.html` (published at https://vmaran1565.github.io/edunex-wireframes/).
 
-The pages use example data only. Their buttons are not connected to anything.
+- **Using EduNex:** the user guide (how to use), who can use what, the user flows step by step, and the Quick Guide (also as a PDF).
+- **How it is built:** the architecture and app flows.
+- **Feature status:** what is completed, in progress and yet to start, phase by phase.
+- **Design options:** the ten first design ideas (`design-*.html`); Design 8, Malaysia, is the one the app uses.
 
-The EduNex v2 requirements are in `requirements.html`, with a PDF copy in `EduNex-Requirements-Document.pdf`.
+Every name and record in the pages and pictures is made up.
 
-The Phase 1 Quick Guide, the everyday tasks a page each, is `EduNex-Quick-Guide-Phase1.pdf`.
-
-The Phase 1 user flows are in `user-flows.html`, with each diagram also as an image in `flows/`.
-
-Start with `how-it-works.html`: a simple, bilingual (English and Bahasa Melayu) explanation of EduNex for schools.
+This copy is generated from the EduNex repository's documentation (`node docs/tools/build_site.mjs --public`), which leaves out setup, server and configuration details. Don't edit the pages here by hand: rebuild and copy them instead.

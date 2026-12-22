@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>EduNex v2 — Architecture and Flows</title>
+<link rel="stylesheet" href="../../user-guide/doc.css">
+<style>
+  .cover { background: linear-gradient(160deg, #232b5e 0%, #161c40 55%, #0c1029 100%); color: #eef1ff; }
+  .cover .subtitle { color: #aeb6da; }
+  .cover .meta { background: rgba(255, 255, 255, 0.08); color: #eef1ff; }
+  .diagram .mermaid { display: flex; justify-content: center; }
+  .diagram .caption { font-size: 9pt; color: var(--muted); margin-top: 2mm; }
+  td code, li code, p code { white-space: nowrap; }
+  .mermaidTooltip { display: none !important; }
+  .stat { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3mm; margin: 3mm 0 5mm; }
+  .stat div { background: var(--soft); border-radius: 10px; padding: 3mm; text-align: center; }
+  .stat strong { display: block; font-size: 15pt; color: var(--blue-dark); }
+  .stat span { font-size: 8.5pt; color: var(--muted); }
+</style>
+</head>
+<body>
+<div style="position:sticky;top:0;z-index:9999;background:#14213d;color:#fff;font:14px/1.4 system-ui,sans-serif;padding:8px 16px"><a href="../../index.html" style="color:#ffcc00;text-decoration:none;font-weight:600">← EduNex documentation</a></div>
+
+<section class="cover">
+  <div class="brand"><span>E</span> EduNex</div>
+  <h1>Architecture and flows</h1>
+  <p class="subtitle">How EduNex v2 is built: system and component architecture, the data model, and the main request and business flows. For developers and technical reviewers.</p>
+  <div class="meta">
+    <strong>EduNex v2 · repository state 22 December 2026 (Phases 1–3 built, Phase 4 Release 4.1)</strong><br>
+    Requirements: the module specifications in <code>docs/customer/module-specifications/</code> and the Requirements Document (docs/development/requirements-document/EduNex-Solution-Summary.pdf, Version 1.2). Requirement IDs (CC-01, M3-R08 …) refer to them. What is finished is tracked in <code>docs/development/status.md</code>.
+  </div>
+</section>
+
+<section class="toc">
+  <h1 style="break-before: avoid">Contents</h1>
+  <ol>
+    <li><span>1</span><a href="#overview">Overview and technology</a></li>
+    <li><span>2</span><a href="#system">System architecture</a></li>
+    <li><span>3</span><a href="#frontend">Web app (frontend)</a></li>
+    <li><span>4</span><a href="#backend">API (backend)</a></li>
+    <li><span>5</span><a href="#database">Database</a></li>
+    <li><span>6</span><a href="#flow-auth">Flow: sign-in, session and CSRF</a></li>
+    <li><span>7</span><a href="#flow-tenancy">Flow: a tenant-scoped request</a></li>
+    <li><span>8</span><a href="#flow-registration">Flow: school registration and teacher join</a></li>
+    <li><span>9</span><a href="#flow-timetable">Flow: publishing a timetable version</a></li>
+    <li><span>10</span><a href="#flow-erph">Flow: eRPH lifecycle, review and corrections</a></li>
+    <li><span>11</span><a href="#flow-preschool">Flow: a preschool day and its final reflection</a></li>
+    <li><span>12</span><a href="#flow-relief">Flow: an absence to an acknowledged relief duty</a></li>
+    <li><span>13</span><a href="#flow-egerak">Flow: an eGerak request to relief cover</a></li>
+    <li><span>14</span><a href="#flow-meetings">Flow: meeting minutes to followed-up actions</a></li>
+    <li><span>15</span><a href="#flow-approvals">Flow: review routes in Phases 2 and 3</a></li>
+    <li><span>16</span><a href="#flow-qbank">Flow: question review and exam papers</a></li>
+    <li><span>17</span><a href="#flow-dashboard">Flow: dashboards, the Task Centre and reporting</a></li>
+    <li><span>18</span><a href="#flow-inspection">Flow: inspection passes</a></li>
+    <li><span>19</span><a href="#flow-jobs">Flow: notifications, Web Push and scheduled jobs</a></li>
+    <li><span>20</span><a href="#flow-ai">Flow: the AI add-on</a></li>
+    <li><span>21</span><a href="#flow-files">Flow: files, exports and Google Drive</a></li>
+    <li><span>22</span><a href="#flow-usage">Flow: usage analytics (Phase 4)</a></li>
+    <li><span>23</span><a href="#devops">Development, testing, environments and deploys</a></li>
+    <li><span>24</span><a href="#security">Security summary, gaps and next steps</a></li>
+  </ol>
+</section>
+
+<!-- ====================================================================== 1 -->
+<h1 id="overview"><span class="num">1</span> Overview and technology</h1>
+<p class="lead">EduNex is a multi-school, mobile-first school portal: one React PWA (also packaged for Android and iOS) backed by a FastAPI service on PostgreSQL. The API is authoritative for identity, tenancy and scope, and the database enforces tenancy and record locks again (CC-01 to CC-03).</p>
+
+<h2>What exists today</h2>
+<table>
+  <tr><th style="width:18%">Part</th><th style="width:16%">Folder</th><th>State</th></tr>
+  <tr><td>Web app</td><td><code>src/</code></td><td>Every module of Phases 1 to 3 runs on the real API. Phase 1: Module 0 (landing, registration, sign-in, billing, SuperAdmin console), the Home shell, M1 Master Setup, M2 Timetable and Smart Relief, M3 eRPH, M4 Preschool and the public inspection view. Phase 2: M5 Co-curricular, M7 Meetings, M8 Attendance and Student Affairs, M9 eGerak and individual assessment (D-03). Phase 3: M6 Subject Panel and Presentation, M10 School Dashboard, Task Centre and Document Centre, M11 Question Bank. Phases 1 and 2 are live everywhere (<code>LIVE_PHASE = 2</code>); the Phase 3 modules are early releases (<code>EARLY_MODULES</code>) that a production build hides unless <code>VITE_HIDE_EARLY_RELEASES=false</code>. Also the Import Centre, the records gallery, Help &amp; Support with the bundled Quick Guide, and the SuperAdmin Usage tab (Phase 4, Release 4.1).</td></tr>
+  <tr><td>API</td><td><code>backend/</code></td><td>FastAPI with 67 routers, connecting to PostgreSQL as the <code>edunex_api</code> login, which is subject to row-level security. Seven scheduled jobs (notifications and Web Push, school plan, eRPH, registers, meetings, co-curricular, billing) run under pm2.</td></tr>
+  <tr><td>Database</td><td><code>db/</code></td><td>One <code>edunex</code> schema for every module (246 tables, 8 views), with row-level security, lock and audit triggers, 62 schema tests, starter and test data, and 48 dated migrations that the deploy applies.</td></tr>
+  <tr><td>Mobile</td><td><code>android/</code>, <code>ios/</code></td><td>Capacitor wrappers around the same web build (<code>make mobile</code>, <code>make apk</code>). The apps sign in with a bearer token and send <code>X-EduNex-Client</code>.</td></tr>
+  <tr><td>Tooling</td><td><code>Makefile</code>, <code>deploy/</code>, <code>docs/</code>, <code>e2e/</code></td><td><code>make install</code> / <code>dev</code> / <code>test</code>; Playwright browser journeys; the GitHub "Deploy to server" workflow; this documentation site (<code>make docs-serve</code>).</td></tr>
+</table>
+<div class="box note"><strong>Read the diagrams with this in mind</strong><p>Solid boxes are built and in use. Dashed arrows and the word <em>planned</em> mark parts that are optional or wait on an outside account: Google sign-in (client ID), SMTP, the payment and WhatsApp gateways, and Gemini credits for live AI.</p></div>
+
+<h2>Technology stack</h2>
+<table>
+  <tr><th style="width:22%">Layer</th><th>Choice</th><th style="width:30%">Why</th></tr>
+  <tr><td>Web app</td><td>React 18 + TypeScript, React Router 7, Vite, lucide icons; CSS custom properties for themes; Bahasa Melayu (default), English, Tamil and Chinese</td><td>NFR-01: one responsive TypeScript SPA for desktop, tablet and phone</td></tr>
+  <tr><td>PWA and mobile</td><td>Web manifest + service worker caching the app shell and an offline page only, and receiving Web Push; Capacitor for Android and iOS</td><td>M0-R13, MOB-R05: no cached registers, health data or review queues</td></tr>
+  <tr><td>API</td><td>Python 3.9+, FastAPI, Pydantic 2, SQLAlchemy 2 Core (text SQL), psycopg 3, Uvicorn</td><td>Typed request/response models; SQL stays close to the schema and its constraints</td></tr>
+  <tr><td>Database</td><td>PostgreSQL 14+ (15 on the server) with <code>citext</code> and <code>btree_gist</code>; row-level security on every school-owned table</td><td>NFR-02: tenancy enforced in the database as well as the API</td></tr>
+  <tr><td>Documents</td><td>Word (python-docx), PDF from school-branded print pages, PowerPoint for presentations, Excel (openpyxl) for imports and templates; right-to-left Jawi kept in exports</td><td>CC-09: exports in the school's identity, in every language the school uses</td></tr>
+  <tr><td>AI add-on</td><td>Google Gemini in production; Anthropic, GitHub Models, Grok or any OpenAI-style API by setting; the local Claude CLI for development. Per school, switched on by the SuperAdmin</td><td>Every AI feature is optional and every screen works without it (ALL-A5)</td></tr>
+  <tr><td>Notifications</td><td>In-app inbox, email copies (SMTP or an email API), Web Push (VAPID)</td><td>The inbox is authoritative; delivery channels never block work</td></tr>
+  <tr><td>Tests</td><td>Vitest + Testing Library (420), pytest against PostgreSQL (678), SQL schema tests (62), Playwright browser journeys (57)</td><td>Tests cite requirement IDs; browser journeys run on a scratch stack</td></tr>
+</table>
+
+<!-- ====================================================================== 2 -->
+<h1 id="system"><span class="num">2</span> System architecture</h1>
+<p class="lead">Who talks to what. In development the browser reaches the API through the Vite proxy, so the session cookie is same-origin and no CORS is configured.</p>
+<div class="diagram">
+<pre class="mermaid">
+flowchart TB
+  U(["Teachers · leaders · school account · SuperAdmin"])
+  O(["Inspecting officer<br/>pass link, no account"])
+  subgraph Client["Browser or phone app"]
+    SPA["React SPA<br/>shell + modules"]
+    SW["Service worker<br/>app shell · offline page · Web Push"]
+  end
+  subgraph Server["One server · nginx · pm2"]
+    R["FastAPI · 67 routers"]
+    SEC["Security<br/>session or bearer · CSRF · rate limits · capabilities"]
+    JOBS["7 scheduled jobs"]
+    FILES[("Stored files<br/>server disk")]
+  end
+  PG[("PostgreSQL 15<br/>edunex schema · RLS · 246 tables")]
+  subgraph Outside["Outside services, optional"]
+    MAIL["Email<br/>SMTP or API"]
+    PUSH["Browser push<br/>services"]
+    AI["AI provider<br/>Gemini"]
+    DRIVE["Google Drive<br/>from the browser"]
+    EXT["Google sign-in · WhatsApp<br/>payments (planned)"]
+  end
+  U & O --> SPA
+  SPA <--> SW
+  SPA -- "/api + cookie + X-CSRF-Token" --> R
+  R --> SEC --> PG
+  R --> FILES
+  JOBS --> PG
+  R -.-> AI & EXT
+  JOBS -.-> MAIL & PUSH
+  SPA -.-> DRIVE
+</pre>
+<div class="caption">Figure 1 — system context. Dashed arrows are optional or wait on an outside account.</div>
+</div>
+
+<h2>Key boundaries</h2>
+<ul>
+  <li><strong>The API is authoritative.</strong> Client-side role checks only shape the display. Every read and write checks identity, approved membership and capability scope on the server, and PostgreSQL row-level security fences each school's rows again (CC-01).</li>
+  <li><strong>One codebase, every device.</strong> Layout switches between desktop and phone at 767 px; the same build runs in the browser and inside the Android and iOS apps.</li>
+  <li><strong>Integrations never block work</strong> (NFR-12): email, WhatsApp, Drive and AI failures are recorded and shown, and the record or manual path stays usable.</li>
+  <li><strong>Evidence is never rewritten.</strong> Locked eRPH revisions, confirmed minutes, completed relief duties, released assessment results, confirmed exam papers and published timetable versions are kept; changes are new revisions, new versions or cancellations with history.</li>
+  <li><strong>Private records stay narrow.</strong> Counselling, discipline, health, assessment and unconfirmed exam papers are seen only by the people their module names; every view, download and export of a restricted record is in the Headteacher's access log.</li>
+</ul>
+
+<!-- ====================================================================== 3 -->
+<h1 id="frontend"><span class="num">3</span> Web app (frontend)</h1>
+<p class="lead">A provider stack wraps the router. Signed-in routes render inside the Shell; each module page is a screen registered in <code>SCREENS</code>.</p>
+<div class="diagram">
+<pre class="mermaid">
+flowchart TB
+  MAIN["main.tsx<br/>BrowserRouter"] --> I18N["I18nProvider<br/>BM · EN · 中文 · தமிழ்"] --> AUTH["AuthProvider<br/>GET /api/me · can(capability)"] --> PREFS["PrefsProvider<br/>theme · layouts (server-saved)"] --> APP["App.tsx routes"]
+  APP --> PUB["Public pages<br/>Landing · Register · Join · Forgot password · Inspect"]
+  APP --> ADMIN["/admin<br/>SuperAdmin console · Usage"]
+  APP --> RA{"RequireAuth"}
+  RA --> SHELL["Shell<br/>top nav · app launcher · version footer"]
+  SHELL --> HOME["Home<br/>widget registry (role-filtered)"]
+  SHELL --> SET["Settings · Notifications · School admin · Help"]
+  SHELL --> MOD["ModuleScreen<br/>page tabs · plan lock · hidden early releases"]
+  MOD --> SCREENS{"SCREENS[module/page]"}
+  SCREENS --> P1["Phase 1<br/>master · timetable · relief · erph · preschool"]
+  SCREENS --> P2["Phase 2<br/>koko · meetings · attendance · hem · egerak · assessments"]
+  SCREENS --> P3["Phase 3<br/>panel · presentation · reports · tasks · documents · qbank"]
+  HOME & SET & P1 & P2 & P3 & PUB --> SRV["api/server.ts<br/>fetch · same-origin cookie · X-CSRF-Token<br/>bearer token in the phone apps"]
+</pre>
+<div class="caption">Figure 2 — frontend component structure</div>
+</div>
+
+<h2>Where state lives</h2>
+<table>
+  <tr><th style="width:26%">State</th><th>Where</th></tr>
+  <tr><td>Who is signed in</td><td>HttpOnly session cookie; <code>GET /api/me</code> restores the user, school and capabilities after a reload; the CSRF token is kept in memory only</td></tr>
+  <tr><td>Preferences and widget layouts</td><td><code>GET/PUT /api/me/prefs</code> → <code>user_preference</code>, per device class</td></tr>
+  <tr><td>Module data</td><td>The API, through <code>useServer(path)</code> for reads and <code>useAction()</code> for changes</td></tr>
+  <tr><td>Cached personal data</td><td>None; sign-out clears session storage and data caches (MOB acceptance criteria)</td></tr>
+  <tr><td>Which code is running</td><td>The footer shows the web build's commit, and the API's from <code>/api/health</code> in amber when they differ</td></tr>
+</table>
+<h2>Screens by module</h2>
+<table>
+  <tr><th style="width:22%">Module</th><th>Pages</th></tr>
+  <tr><td>M1 Master Setup</td><td>School profile, calendar and operating days, school plan, staff groups and appointments, classes and pupils, curriculum and RPT, imports, setup checklist, continuity (rollover, handover), templates</td></tr>
+  <tr><td>M2 Timetable and Smart Relief</td><td>Master Timetable, Time Slots, Teaching Assignments (versions, clashes, publishing), Scan / Import and personal timetable scan, Teacher Absences, Smart Relief board, My Relief Duties, history</td></tr>
+  <tr><td>M3 eRPH and M4 Preschool</td><td>My Timetable, My eRPH, Create / Edit, Reflections Due, Review Queue, Curriculum Progress, History &amp; Exports, Inspection Passes, Reminders; preschool daily plans, curriculum progress, attendance</td></tr>
+  <tr><td>M5 Co-curricular</td><td>Units and members, annual plans, weekly logs with QR check-in, programmes and competitions with documents and money, achievements, PAJSK, SEGAK/BMI</td></tr>
+  <tr><td>M7 Meetings</td><td>Calendar, notices and agendas, attendance, minutes and confirmation, actions and their evidence, action dashboard</td></tr>
+  <tr><td>M8 Attendance and Student Affairs</td><td>Daily registers, follow-up, discipline, counselling, welfare, RMT, SPBT, health and safety, HEM programmes, formal documents, HEM overview</td></tr>
+  <tr><td>M9 eGerak</td><td>My requests, approvals, today's movements, emergencies, reports</td></tr>
+  <tr><td>Assessments (D-03)</td><td>Periods, class entry, validate and release, amendments, evidence, reports; SuperAdmin instruments</td></tr>
+  <tr><td>M6 Subject Panel and Presentation</td><td>Panels by year, the six-folder hub, panel meetings, plans and programmes, panel reports, analysis, curriculum dashboard, presentations and the officer view</td></tr>
+  <tr><td>M10 Dashboard, Tasks, Documents</td><td>School Dashboard, Task Centre, review inbox, Document Centre, reporting packs, notification overview</td></tr>
+  <tr><td>M11 Question Bank</td><td>My questions, reviews, bank search, practice sets, exam papers with Set B and exports</td></tr>
+</table>
+<p>Adding a screen: create a component and register it in <code>SCREENS</code> in <code>src/pages/ModuleScreen.tsx</code> under <code>"&lt;module&gt;/&lt;page&gt;"</code>; the page tabs, entitlement and plan lock come with it.</p>
+
+<!-- ====================================================================== 4 -->
+<h1 id="backend"><span class="num">4</span> API (backend)</h1>
+<p class="lead"><code>create_app(settings, mailer, extractor)</code> builds the app. Each request gets a database session whose tenancy settings are set from the signed-in membership before any query runs.</p>
+<div class="diagram">
+<pre class="mermaid">
+flowchart TB
+  REQ(["HTTP request"]) --> RT["Router endpoint"]
+  RT --> CP["current_principal<br/>cookie or bearer → sha256 → session<br/>not revoked · not idle or expired<br/>cookie + unsafe method ⇒ X-CSRF-Token matches<br/>marks the day active (usage)"]
+  CP --> CTX["set_context<br/>app.person_id · app.school_id<br/>(SET LOCAL per transaction)"]
+  CTX --> DB[("PostgreSQL as edunex_api<br/>RLS filters every row")]
+  RT --> CAP["holds(capability, scope)<br/>headteacher · erph_reviewer · relief_coordinator …"]
+  RT --> ST["Settings<br/>EDUNEX_* env"]
+  RT --> ML["Mailer<br/>SMTP or API log"]
+  RT --> EX["AI provider (add-on)<br/>checked per school · None when off"]
+  RT --> FS["Stored files<br/>EDUNEX_UPLOAD_DIR"]
+</pre>
+<div class="caption">Figure 3 — request handling inside the API</div>
+</div>
+<table>
+  <tr><th style="width:30%">Routers</th><th>Purpose</th></tr>
+  <tr><td><code>auth</code>, <code>me</code>, <code>account</code>, <code>web_push</code></td><td>Sign-in with rate limits, sessions and devices, password recovery, preferences, notifications, profile, push subscriptions (M0, shell)</td></tr>
+  <tr><td><code>schools</code>, <code>join</code>, <code>platform</code>, <code>school_admin</code>, <code>billing</code>, <code>access_log</code>, <code>usage</code></td><td>Registration, SuperAdmin review and console, invitations and approval, delegated duties, billing, the AI add-on per school, the restricted access log, usage analytics (M0, Phase 4)</td></tr>
+  <tr><td><code>master</code>, <code>plan</code>, <code>plan_import</code>, <code>imports</code>, <code>import_kinds</code>, <code>curriculum_admin</code>, <code>setup_quality</code>, <code>continuity</code>, <code>templates</code>, <code>records_gallery</code></td><td>M1 Master Setup, the Import Centre, the SuperAdmin curriculum workbook, year rollover, document templates, past years' records</td></tr>
+  <tr><td><code>timetable</code>, <code>timetable_import</code>, <code>my_timetable_scan</code>, <code>relief</code></td><td>M2: versions, clashes, publishing, scan imports, Smart Relief</td></tr>
+  <tr><td><code>erph</code>, <code>erph_reminders</code>, <code>erph_export</code>, <code>erph_templates</code>, <code>erph_ai</code>, <code>inspection</code></td><td>M3 and M4 lesson plans, reviews, exports, templates, AI drafts, inspection passes</td></tr>
+  <tr><td><code>koko_units</code>, <code>koko_logs</code>, <code>koko_programmes</code>, <code>koko_pajsk</code>, <code>koko_segak</code>, <code>koko_overview</code></td><td>M5 Co-curricular</td></tr>
+  <tr><td><code>meetings</code></td><td>M7 Meetings, minutes and actions</td></tr>
+  <tr><td><code>hem_attendance</code>, <code>hem_followup</code>, <code>hem_cases</code>, <code>hem_services</code>, <code>hem_programmes</code>, <code>hem_documents</code></td><td>M8 registers, follow-up, cases, services, programmes and formal documents</td></tr>
+  <tr><td><code>egerak</code></td><td>M9 staff movement, handed to Smart Relief</td></tr>
+  <tr><td><code>assessments</code>, <code>assessment_analysis</code>, <code>instrument_admin</code></td><td>Individual assessment (D-03), its analysis, SuperAdmin instruments</td></tr>
+  <tr><td><code>panels</code>, <code>panel_plans</code>, <code>panel_reports</code>, <code>curriculum_dashboard</code>, <code>presentations</code>, <code>presentation_decks</code></td><td>M6 Subject Panel, curriculum dashboard, Officer Presentation Mode and formal decks</td></tr>
+  <tr><td><code>school_dashboard</code>, <code>task_centre</code>, <code>review_inbox</code>, <code>document_centre</code>, <code>reporting_packs</code>, <code>notification_overview</code>, <code>drive_export</code></td><td>M10 and shared: dashboards, tasks, one review inbox, documents, reporting packs, Save to Google Drive</td></tr>
+  <tr><td><code>questions</code>, <code>question_review</code>, <code>question_reviewers</code>, <code>question_bank</code>, <code>practice_sets</code>, <code>exam_papers</code></td><td>M11 Question Bank</td></tr>
+</table>
+<p>Configuration (<code>EDUNEX_*</code>, every variable in configuration): <code>DATABASE_URL</code>, <code>SECRET_KEY</code>, <code>APP_BASE_URL</code>, <code>EMAIL_ENABLED</code> and <code>SMTP_*</code>, <code>AI_ENABLED</code> and <code>AI_PROVIDER</code>, <code>UPLOAD_DIR</code>, <code>VAPID_*</code>, <code>GOOGLE_CLIENT_ID</code>, <code>USAGE_ANALYTICS</code>, <code>BACKUP_ENABLED</code>. Sessions end after 12 hours idle and 30 days at most; recovery codes last 10 minutes with 5 attempts. OpenAPI docs at <code>/api/docs</code>.</p>
+
+<!-- ====================================================================== 5 -->
+<h1 id="database"><span class="num">5</span> Database</h1>
+<p class="lead">One PostgreSQL schema, <code>edunex</code>, applied by <code>db/schema.sql</code> in a single transaction. Existing databases are brought up to date with the dated scripts in <code>db/migrations/</code>.</p>
+<div class="stat">
+  <div><strong>246</strong><span>tables</span></div>
+  <div><strong>8</strong><span>views</span></div>
+  <div><strong>686</strong><span>foreign keys</span></div>
+  <div><strong>486</strong><span>RLS policies</span></div>
+  <div><strong>296</strong><span>triggers</span></div>
+  <div><strong>62</strong><span>schema tests</span></div>
+</div>
+<div class="diagram">
+<pre class="mermaid">
+flowchart TB
+  F["00 foundation<br/>helpers · lock guards"] --> I["01 identity & tenancy<br/>school · person · membership · capability · session"]
+  I --> P["02 platform<br/>files · audit · notifications · approval engine · tasks · AI log"]
+  P --> M0["03 M0 registration & billing"] & SH["04 shell prefs"] & M1["05 M1 master setup<br/>years · classes · pupils · curriculum · plan"]
+  M1 --> M2["06 M2 timetable & relief<br/>patterns · versions · absences · relief policy"] --> M3["07 M3–M4 eRPH<br/>revisions · blocks · amendments · passes · templates · reminders"]
+  M1 --> M5["08 M5 koko"] & M6["09 M6 panels"] & M7["10 M7 meetings"] & M8["11 M8 HEM"]
+  M2 --> M9["12 M9 eGerak"]
+  M3 & M5 & M6 & M7 & M8 & M9 --> M10["13 M10 views"]
+  M1 --> M11["14 M11 question bank"] & AS["15 assessments"]
+  M10 & M11 & AS --> POL["90 RLS · audit triggers"] --> ROLES["91–94 roles · API access · SuperAdmin policies · view owner"]
+</pre>
+<div class="caption">Figure 4 — schema files and their dependencies</div>
+</div>
+
+<h2>Tenancy in the database (CC-01, NFR-02)</h2>
+<ul>
+  <li>Every school-owned row has <code>school_id NOT NULL</code>; child rows reference parents by <code>(school_id, parent_id)</code>, so a cross-school reference is impossible even if API code is wrong.</li>
+  <li><code>FORCE ROW LEVEL SECURITY</code> on every tenant table; no tenant set means no rows. The API connects as <code>edunex_api</code>, which cannot bypass RLS. A few <code>SECURITY DEFINER</code> lookups (invitation tokens, inspection passes) find one record by a hashed secret before a school is known.</li>
+  <li>No <code>ON DELETE CASCADE</code> (CC-07). Locked eRPH revisions, their nodes, groups and preschool block rows are immutable through triggers (CC-08, M3-R08, M4 §11). <code>audit_log</code> is append-only and never stores secrets (CC-12).</li>
+  <li>The SuperAdmin works through <code>platform_admin</code> policies (93) that apply only when the signed-in person is an active platform admin; EduNex question reviewers read only the shared-bank questions sent to them.</li>
+  <li>Usage analytics (Phase 4) counts from <code>activity_day</code>, one row per member per day, written by the <code>SECURITY DEFINER</code> function <code>mark_active</code>, and from <code>sign_in_failure</code>, which holds no password or address.</li>
+  <li>Hard business rules are also constraints: no self-approval, one live relief duty per period, the school's daily relief cap (trigger on <code>teacher_day_load</code>), no overlapping published timetable versions or slot patterns, achieved ≤ present.</li>
+</ul>
+
+<h2>Core data model</h2>
+<div class="diagram">
+<pre class="mermaid">
+erDiagram
+  SCHOOL ||--o{ SCHOOL_MEMBERSHIP : has
+  PERSON ||--o{ SCHOOL_MEMBERSHIP : "belongs via"
+  SCHOOL_MEMBERSHIP ||--o{ CAPABILITY_GRANT : holds
+  SCHOOL ||--o{ ACADEMIC_YEAR : runs
+  ACADEMIC_YEAR ||--o{ CLASS : has
+  TIME_SLOT_PATTERN ||--o{ TIME_SLOT : has
+  TIMETABLE_VERSION ||--o{ TIMETABLE_ENTRY : contains
+  TIMETABLE_ENTRY ||--o{ TIMETABLE_ENTRY_CLASS : "combined classes"
+  TIMETABLE_ENTRY ||--o{ TIMETABLE_ENTRY_TEACHER : "shared teaching"
+  TEACHER_ABSENCE ||--o{ ABSENCE_PERIOD : leaves
+  ABSENCE_PERIOD ||--o{ RELIEF_ASSIGNMENT : "covered by"
+  TIMETABLE_ENTRY |o--o{ ERPH : "planned as"
+  ERPH ||--|{ ERPH_REVISION : versions
+  ERPH_REVISION ||--o{ ERPH_REVISION_NODE : "SK and SP"
+  ERPH_REVISION ||--o{ ERPH_ACTIVITY_REFLECTION : "preschool blocks"
+  ERPH ||--o{ APPROVAL_REQUEST : reviewed
+  INSPECTION_PASS ||--o{ INSPECTION_PASS_VIEW : logs
+  NOTIFICATION_EVENT ||--o{ NOTIFICATION : "fans out"
+</pre>
+<div class="caption">Figure 5 — core entities. The full catalogue is <code>docs/specs/database/tables.md</code>; every column is in <code>docs/specs/database/data-dictionary.md</code>.</div>
+</div>
+
+<!-- ====================================================================== 6 -->
+<h1 id="flow-auth"><span class="num">6</span> Flow: sign-in, session and CSRF</h1>
+<p class="lead">Sessions are opaque, server-side and revocable (CC-03). The database stores only a SHA-256 of the cookie value. Sign-in and recovery requests are rate-limited per address.</p>
+<div class="diagram">
+<pre class="mermaid">
+sequenceDiagram
+  autonumber
+  actor U as User
+  participant B as Browser (SPA)
+  participant A as FastAPI
+  participant D as PostgreSQL
+  U->>B: username or email + password
+  B->>A: POST /api/auth/login
+  A->>A: rate limit check
+  A->>D: person by username or email, approved memberships
+  A->>A: PBKDF2-SHA256 verify (600k iterations)
+  A->>D: insert auth_session(token_hash, csrf_token, idle and absolute expiry)
+  A-->>B: Set-Cookie edunex_session (HttpOnly, SameSite=Lax, Secure)<br/>{user, school, capabilities, csrfToken}
+  B->>A: PATCH /api/erph/{id} + cookie + X-CSRF-Token
+  A->>D: session by sha256(cookie): not revoked, not idle, not expired
+  A->>A: header equals session.csrf_token?
+  A-->>B: 200 (or 401 / 403)
+  U->>B: Sign out
+  B->>A: POST /api/auth/logout (+CSRF)
+  A->>D: revoked_at = now
+</pre>
+<div class="caption">Figure 6 — sign-in, an authenticated write, and sign-out</div>
+</div>
+
+<!-- ====================================================================== 7 -->
+<h1 id="flow-tenancy"><span class="num">7</span> Flow: a tenant-scoped request</h1>
+<div class="diagram">
+<pre class="mermaid">
+sequenceDiagram
+  autonumber
+  participant B as Browser
+  participant A as FastAPI
+  participant P as PostgreSQL (as edunex_api)
+  B->>A: GET /api/erph/mine (cookie)
+  A->>A: session → membership → school_id, person_id
+  A->>P: set_config('app.school_id', …, true) · set_config('app.person_id', …, true)
+  A->>P: SELECT … FROM edunex.erph WHERE author = me
+  P->>P: RLS adds school_id = app_school_id()
+  P-->>A: only this school's rows
+  A-->>B: 200 JSON
+  Note over P: Writes fire audit_row_change():<br/>actor, before/after — secrets stripped
+</pre>
+<div class="caption">Figure 7 — tenancy and audit context per transaction</div>
+</div>
+
+<!-- ====================================================================== 8 -->
+<h1 id="flow-registration"><span class="num">8</span> Flow: school registration and teacher join</h1>
+<div class="diagram">
+<pre class="mermaid">
+stateDiagram-v2
+  [*] --> Submitted: registration link from EduNex
+  Submitted --> NeedsInformation: EduNex asks
+  NeedsInformation --> Submitted: applicant updates
+  Submitted --> Approved: SuperAdmin approves
+  Submitted --> Rejected
+  Approved: school, institutional account and Headteacher created
+</pre>
+<div class="caption">Figure 8 — registration states (M0-R03 to R05)</div>
+</div>
+<div class="diagram">
+<pre class="mermaid">
+stateDiagram-v2
+  [*] --> Pending: invitation or QR link · DELIMa address verified
+  Pending --> Approved: school admin
+  Pending --> Rejected
+  Approved --> Transferred: moves school (account kept for life)
+  Approved --> Inactive
+  note right of Pending: one live membership<br/>per person per school
+</pre>
+<div class="caption">Figure 9 — membership states (M0-R06)</div>
+</div>
+
+<!-- ====================================================================== 9 -->
+<h1 id="flow-timetable"><span class="num">9</span> Flow: publishing a timetable version</h1>
+<p class="lead">A published timetable is never edited. Changes go in a new version that starts on a date; the version in force then ends the day before (M2-R03 to R07).</p>
+<div class="diagram">
+<pre class="mermaid">
+flowchart TB
+  NEW["New draft version<br/>copy of the version in force, empty,<br/>or built from checked AI imports"] --> EDIT["Add / change lessons<br/>combined classes · shared teaching"]
+  IMP["Checked scan import"] --> MATCH["Match labels to staff, classes, subjects<br/>(remembered aliases)"] --> SCOPE["Replace only the imported teachers' lessons"] --> EDIT
+  EDIT --> CL{"Clashes?<br/>teacher or class twice in a period"}
+  CL -- yes --> EDIT
+  CL -- no --> SUB["Submit (editors)"]
+  SUB --> IMPACT["Check eRPH plans<br/>unmatched drafts listed · locked evidence counted"]
+  IMPACT --> PUB{"Publisher?<br/>Headteacher or GPK Pentadbiran"}
+  PUB -- yes --> DONE["Published from date D<br/>earlier version ends D−1<br/>later ones superseded"]
+  DONE --> TELL["Authors of unmatched drafts told<br/>drafts kept unchanged"]
+</pre>
+<div class="caption">Figure 10 — draft to published version; eRPH records are never changed by publishing</div>
+</div>
+
+<!-- ====================================================================== 10 -->
+<h1 id="flow-erph"><span class="num">10</span> Flow: eRPH lifecycle, review and corrections</h1>
+<div class="diagram">
+<pre class="mermaid">
+stateDiagram-v2
+  [*] --> Draft: from a timetable lesson
+  Draft --> Submitted: plan submitted (autosave never submits)
+  Submitted --> ReflectionDone: reflection submitted<br/>revision locked
+  ReflectionDone --> Approved: in-scope non-author reviewer<br/>(single or batch, exact revision)
+  ReflectionDone --> ReferredBack: reviewer, with comment
+  ReferredBack --> Correction: author corrects (new revision)
+  Approved --> CorrectionRequested: author asks, naming the parts
+  CorrectionRequested --> Correction: reviewer authorises scope
+  Correction --> ReflectionDone: correction locked<br/>approved original stands until approved
+</pre>
+<div class="caption">Figure 11 — review status (M3-R06 to R09, §12). The teaching outcome is tracked separately.</div>
+</div>
+<p>Curriculum progress shows two measures over the same target SPs: what teachers confirmed teaching (the latest locked, non-superseded revision) and what approved eRPH supports (<code>erph.approved_revision_id</code>). No targets means "No target configured", never 0%. Cloning and carrying forward copy planning only, validate the target date and slot, and refuse curriculum that no longer fits.</p>
+
+<!-- ====================================================================== 11 -->
+<h1 id="flow-preschool"><span class="num">11</span> Flow: a preschool day and its final reflection</h1>
+<div class="diagram">
+<pre class="mermaid">
+flowchart TB
+  PLAN["Daily plan (class teacher)<br/>five structured sections<br/>routine · physical & free play · literacy blocks · integrated · closing"] --> SUBMIT["Submit plan"]
+  SUBMIT --> BLOCKS["Block outcomes and reflections<br/>saved as drafts, still editable<br/>done · postponed · not conducted · n/a"]
+  BLOCKS --> FINAL{"Submit Final Daily Reflection"}
+  FINAL -- "a block has no outcome,<br/>or no reason for one not done" --> BLOCKS
+  FINAL -- ok --> LOCK["Whole day locked in one transaction<br/>sections · attendance · blocks · SPs covered"]
+  LOCK --> OUT["Day outcome: taught if any block was<br/>only ticked SPs count as covered"]
+  OUT --> REVIEW["Same review, amendment and progress<br/>as primary lessons"]
+</pre>
+<div class="caption">Figure 12 — preschool day (M4 §3–5, §11)</div>
+</div>
+
+<!-- ====================================================================== 12 -->
+<h1 id="flow-relief"><span class="num">12</span> Flow: an absence to an acknowledged relief duty</h1>
+<p class="lead">One relief engine for absences recorded by relief managers and for approved eGerak movement requests (M2-R08 to R11, M9 §5).</p>
+<div class="diagram">
+<pre class="mermaid">
+flowchart TB
+  ABS["teacher_absence<br/>full day · part day · several days"] --> AP["absence_period<br/>the teacher's own lessons from the timetable in force<br/>no recess, assembly, holidays or periods outside a part day"]
+  AP --> CAND["Candidates<br/>eligible: not away, not teaching or covering then, under the daily cap<br/>ranked: fewest duties → same subject → lightest day → name"]
+  CAND --> MODE{"Mode"}
+  MODE -- "automatic (school policy)" --> RA["relief_assignment<br/>ranking and reasons stored"]
+  MODE -- "manual: HT · GPK · coordinator<br/>same checks" --> RA
+  CAND -- "nobody eligible" --> UNF(["Unfilled, visible on the board"])
+  RA --> LOAD[("teacher_day_load<br/>row lock · cap trigger")]
+  RA --> NOTE["notification · email copy<br/>never the absence reason"]
+  RA --> SLIP["Relief slip<br/>print/PDF or Word"]
+  NOTE --> ACK["Assigned → Acknowledged → Completed"]
+  RA -. "reassigned or cancelled" .-> HIST["old duty cancelled, kept<br/>both teachers told"]
+</pre>
+<div class="caption">Figure 13 — absence to relief duty. WhatsApp waits for the customer's gateway choice.</div>
+</div>
+
+<!-- ====================================================================== eGerak -->
+<h1 id="flow-egerak"><span class="num">13</span> Flow: an eGerak request to relief cover</h1>
+<p class="lead">Module 9 never covers lessons itself: an approved movement becomes an absence in the Module 2 relief engine (M9 §5, §6, §11).</p>
+<div class="diagram">
+<pre class="mermaid">
+flowchart TB
+  REQ["Teacher's request<br/>full day · several days · late arrival · early exit · temporary exit"] --> SUB["Submitted<br/>private reasons hidden from relief teachers"]
+  EMER["Emergency, recorded by an authorised person<br/>awaiting review"] --> ABS
+  SUB --> DEC{"Headteacher or movement approver<br/>never their own"}
+  DEC -- reject --> REJ(["Rejected, with reason"])
+  DEC -- approve --> ABS["teacher_absence · source 'egerak'"]
+  ABS --> PER{"Published timetable for the day?"}
+  PER -- no --> UNR(["Impact unresolved, never 'no lessons'"])
+  PER -- yes --> REL["Smart Relief: periods, candidates, cover<br/>under the daily cap"]
+  REL --> ACT["Actual exit, arrival and return<br/>late return warns relief managers"]
+</pre>
+<div class="caption">Figure 14 — movement request to relief cover. Nothing is approved or cancelled automatically.</div>
+</div>
+
+<!-- ====================================================================== meetings -->
+<h1 id="flow-meetings"><span class="num">14</span> Flow: meeting minutes to followed-up actions</h1>
+<div class="diagram">
+<pre class="mermaid">
+flowchart TB
+  MEET["Meeting<br/>notice · agenda · attendance"] --> DRAFT["Recorder drafts minutes<br/>with the actions decided"]
+  DRAFT --> SUBM["Submitted revision"]
+  SUBM --> CONF{"Headteacher confirms the exact revision<br/>never minutes they recorded"}
+  CONF -- return --> DRAFT
+  CONF -- confirm --> ONE["One transaction<br/>revision locked · published to the audience · actions issued, one owner each"]
+  ONE --> ACTN["Action owner works · adds evidence"]
+  ACTN --> VER{"Evidence verified?"}
+  VER -- no --> ACTN
+  VER -- yes --> CLOSED(["Action closed"])
+  ONE -. "correction: new revision with a reason" .-> CORR["Carries forward, revises or cancels actions<br/>never touches completed work"]
+</pre>
+<div class="caption">Figure 15 — minutes and actions (M7). Subject panel and curriculum committee meetings use the same route.</div>
+</div>
+
+<!-- ====================================================================== approvals -->
+<h1 id="flow-approvals"><span class="num">15</span> Flow: review routes in Phases 2 and 3</h1>
+<p class="lead">Every route decides one exact revision; nobody decides their own work or two stages of one submission; a conflicted or vacant stage waits for a named substitute. Each pending decision also appears in the person's review inbox and Task Centre.</p>
+<table>
+  <tr><th style="width:26%">Record</th><th>Route</th></tr>
+  <tr><td>Co-curricular programme (M5)</td><td>Advisor → PK Kokurikulum → Headteacher; achievements feed the PAJSK working figures</td></tr>
+  <tr><td>Formal HEM document (M8)</td><td>Drafted → PK HEM → Headteacher</td></tr>
+  <tr><td>Assessment results (D-03)</td><td>Class entry → submit → validate → release; a released result changes only by an amendment with a reason</td></tr>
+  <tr><td>Panel report (M6)</td><td>Panel member or Secretary → Panel Head → PK Pentadbiran → Headteacher confirms</td></tr>
+  <tr><td>Formal presentation (M6)</td><td>Built from a frozen dashboard snapshot → PK Pentadbiran → Headteacher confirms, before it is issued or exported</td></tr>
+  <tr><td>Exam paper (M11)</td><td>Setters → Panel Head (the Secretary when the Head set it) → GPK Pentadbiran confirms (Figure 16)</td></tr>
+</table>
+
+<!-- ====================================================================== qbank -->
+<h1 id="flow-qbank"><span class="num">16</span> Flow: question review and exam papers</h1>
+<div class="diagram">
+<pre class="mermaid">
+flowchart TB
+  Q["Teacher writes a question<br/>type · answer · rubric · SK/SP · rights"] --> SCH["School stage<br/>panel Head or Secretary, not the author"]
+  SCH -- "return / reject, with comment" --> Q
+  SCH -- "accept for the school bank" --> SB[("School bank")]
+  SCH -- "accept for the shared bank" --> EDX["EduNex stage<br/>reviewers the SuperAdmin appoints by subject and language<br/>author and school hidden"]
+  EDX -- publish --> SHB[("EduNex shared bank")]
+  EDX -- "return / reject" --> Q
+  SB & SHB --> PS["Practice sets<br/>from eRPH lessons"]
+  SB & SHB --> EP["Exam paper<br/>sections · marks · coverage<br/>seen only by its setters and deciders"]
+  EP --> HEAD["Panel Head reviews"] --> GPK["GPK Pentadbiran confirms"]
+  GPK --> FIX["Confirmed: question revisions, order and marks fixed<br/>Set B with an answer map · PDF and Word, logged"]
+</pre>
+<div class="caption">Figure 16 — Module 11. A later correction in the bank never changes a confirmed paper.</div>
+</div>
+
+<!-- ====================================================================== dashboard -->
+<h1 id="flow-dashboard"><span class="num">17</span> Flow: dashboards, the Task Centre and reporting</h1>
+<div class="diagram">
+<pre class="mermaid">
+flowchart LR
+  subgraph Owners["Each module's own summary, with its own permission check"]
+    S1["M1 setup"]
+    S2["M6 curriculum dashboard"]
+    S3["eRPH review"]
+    S4["M7 actions"]
+    S5["M5 co-curricular"]
+    S6["M8 HEM"]
+    S7["M9 eGerak"]
+  end
+  Owners --> DASH["School Dashboard<br/>only sections the person may see<br/>Unavailable with a reason, never a made-up zero"]
+  Owners --> TASK["Task Centre and review inbox<br/>what waits for me, across modules"]
+  DASH --> PACK["Reporting packs<br/>frozen when made · exported"]
+  DASH --> PRES["Snapshots for presentations"]
+  MD[("Metric definitions<br/>versioned · labelled when stale")] --> DASH
+</pre>
+<div class="caption">Figure 17 — Module 10 reads each module's own figures; it never keeps a second copy of any number.</div>
+</div>
+
+<!-- ====================================================================== 13 -->
+<h1 id="flow-inspection"><span class="num">18</span> Flow: inspection passes</h1>
+<div class="diagram">
+<pre class="mermaid">
+sequenceDiagram
+  autonumber
+  actor H as Headteacher
+  participant A as FastAPI
+  participant D as PostgreSQL
+  actor O as Officer
+  H->>A: POST /api/inspection-passes (scope, lesson dates, expiry)
+  A->>D: store sha256(token) only
+  A-->>H: link /inspect#t=token (shown once)
+  O->>A: POST /api/inspect/session {token}
+  A->>D: inspection_pass_lookup(hash) → active?
+  A-->>O: HttpOnly cookie for /api/inspect (≤ 8 h)
+  O->>A: GET /api/inspect/lessons/{id}
+  A->>D: pass re-checked on every read · approved revision only · view logged
+  H->>A: revoke
+  O->>A: next read → 401
+</pre>
+<div class="caption">Figure 18 — read-only access without the school password (M3 §9)</div>
+</div>
+
+<!-- ====================================================================== 14 -->
+<h1 id="flow-jobs"><span class="num">19</span> Flow: notifications, Web Push and scheduled jobs</h1>
+<div class="diagram">
+<pre class="mermaid">
+flowchart TB
+  EVT["Business event<br/>relief assigned · plan submitted · minutes confirmed · movement approved …"] --> NE["notification_event<br/>UNIQUE (school, event_key): retries can't duplicate"]
+  NE --> N["notification per recipient<br/>minimal title + protected link"]
+  N --> IN["In-app inbox<br/>authoritative"]
+  N --> EM["Email copy, if switched on"]
+  N --> WP["Web Push, if the person allowed it<br/>VAPID keys on the server"]
+  NJ["notify-jobs · every 2 min"] --> EM & WP
+  PJ["plan-jobs · 15 min<br/>school-plan T-30 · T-7 · T+7"] --> NE
+  EJ["erph-jobs · 15 min<br/>daily digests at each school's hour"] --> NE
+  HJ["hem-jobs · 15 min<br/>registers not complete after the deadline"] --> NE
+  MJ["meeting-jobs · hourly<br/>notices · minutes due · action deadlines"] --> NE
+  KJ["koko-jobs · hourly<br/>overdue weekly logs · plans off target"] --> NE
+  BJ["billing-jobs · daily<br/>payment reminders · overdue"] --> NE
+</pre>
+<div class="caption">Figure 19 — delivery is separate from reading; jobs run under pm2 and are safe to rerun</div>
+</div>
+<p>eRPH digests are worked out at send time from the to-do list, so finished work never produces a stale reminder; nothing is sent on holidays or non-school days.</p>
+
+<!-- ====================================================================== 15 -->
+<h1 id="flow-ai"><span class="num">20</span> Flow: the AI add-on</h1>
+<p class="lead">AI is a paid add-on per school (decided 9 Dec 2026): the SuperAdmin switches it on for a period, and the server also needs <code>EDUNEX_AI_ENABLED=true</code> with a provider key. Production uses Google Gemini, with the key kept in a GitHub secret and written to the server by the deploy.</p>
+<div class="diagram">
+<pre class="mermaid">
+flowchart LR
+  U["Staff member asks for a draft"] --> CHK{"Server AI on<br/>and the school's add-on active?"}
+  CHK -- no --> MAN(["Add-on is off: the manual path, same screen"])
+  CHK -- yes --> PRV["Provider<br/>Gemini · Anthropic · GitHub Models · Grok · OpenAI-style<br/>token caps per request"]
+  PRV --> LOG[("ai_request_log<br/>provider · model · tokens · feature")]
+  PRV --> DR["Draft shown for checking<br/>applied only by the person"]
+  PRV -- "fails or slow" --> MAN
+</pre>
+<div class="caption">Figure 20 — every AI result is a draft that a person checks and applies</div>
+</div>
+<table>
+  <tr><th style="width:28%">Feature</th><th>What goes in, what comes out</th></tr>
+  <tr><td>Timetable scan (M2-R06) and personal timetable scan</td><td>A photo, scan or PDF → a draft grid beside the source → a draft timetable version, or the teacher's own lessons. Never publishes.</td></tr>
+  <tr><td>School plan reader (M1)</td><td>A takwim PDF or photo → draft rows for review, unclear readings flagged.</td></tr>
+  <tr><td>eRPH and preschool drafts (M3 §4, M4 §10)</td><td>Subject, year, chosen SPs, lesson time and a note → suggestions applied section by section. No pupil names; never attendance, reflection or delivery.</td></tr>
+  <tr><td>Minutes, HEM programmes, co-curricular logs and programmes (Phase 2)</td><td>Notes the person wrote → a tidied draft to check before saving or submitting.</td></tr>
+  <tr><td>Slide builder (M6)</td><td>A frozen dashboard snapshot → suggested slide wording; the figures themselves can't be changed.</td></tr>
+  <tr><td>Question drafts (M11)</td><td>A question → a suggested answer key, wrong options or rubric; revisions built from one are marked AI-assisted.</td></tr>
+</table>
+
+<!-- ====================================================================== files -->
+<h1 id="flow-files"><span class="num">21</span> Flow: files, exports and Google Drive</h1>
+<ul>
+  <li><strong>Stored files</strong> (evidence, attachments, receipts, imports) are kept on the server's disk under <code>EDUNEX_UPLOAD_DIR</code> (decided 15 Dec 2026) and served only through the API, after the same permission check as their record. <code>app.tools.check_files</code> finds files missing on disk.</li>
+  <li><strong>Exports</strong> are made on request in the school's identity: Word, PDF from print pages, PowerPoint decks and Excel. Exports of restricted records are logged in the access log.</li>
+  <li><strong>Save to Google Drive</strong> is optional: the person's browser asks Google for <code>drive.file</code> access, fetches the export from the API as for a download, and uploads it to their own Drive. The server never sees a Google token. Student Affairs, attendance, assessment, PAJSK/SEGAK and exam-paper exports stay inside EduNex.</li>
+  <li><strong>Past years</strong>: the records gallery shows the current school year and the two before it; teachers who moved see their own former-school plans read-only and may copy them. In the holiday between two school years, the year just ended stays the current one.</li>
+</ul>
+
+<!-- ====================================================================== usage -->
+<h1 id="flow-usage"><span class="num">22</span> Flow: usage analytics (Phase 4)</h1>
+<div class="diagram">
+<pre class="mermaid">
+flowchart LR
+  SI["Sign-in<br/>web · android · ios · api"] --> SESS["auth_session.client"]
+  SI -- "wrong password" --> FAIL[("sign_in_failure<br/>no password or address")]
+  REQ["Any signed-in request<br/>at most once a minute"] --> MA["mark_active(membership)"] --> AD[("activity_day<br/>member · day")]
+  AD & SESS & FAIL --> TAB["SuperAdmin Usage tab<br/>overview · trend · schools · CSV<br/>Dropping: 40% under the 4-week average"]
+  AIL[("ai_request_log")] --> TAB
+</pre>
+<div class="caption">Figure 21 — Release 4.1: counts only, shown when <code>EDUNEX_USAGE_ANALYTICS=true</code></div>
+</div>
+
+<!-- ====================================================================== 16 -->
+<h1 id="devops"><span class="num">23</span> Development, testing, environments and deploys</h1>
+<table>
+  <tr><th style="width:22%">Environment</th><th>What runs</th></tr>
+  <tr><td>Local dev</td><td><code>make dev</code>: Vite on :5173 (proxy <code>/api</code>), Uvicorn on :8000; PostgreSQL with <code>edunex_dev</code> (schema + starter data: 4 schools, 41 accounts)</td></tr>
+  <tr><td>Tests</td><td><code>make test</code>: Vitest/jsdom (420), pytest against <code>edunex_api_test</code> with each test rolled back (678), SQL tests on <code>edunex_test</code> (62)</td></tr>
+  <tr><td>Browser journeys</td><td>Playwright (57 journeys in <code>e2e/</code>) against a scratch stack with its own API, web server and database; <code>E2E_HIDE_EARLY=true</code> runs them as a production build</td></tr>
+  <tr><td>Documentation</td><td><code>make docs-serve</code> builds this site and serves it on :8090; <code>make docs</code> and <code>make docs-api</code> regenerate the database and API references</td></tr>
+  <tr><td>Test server</td><td>One Amazon Linux 2023 EC2 server with test data only (the <code>edunex_uat</code> database and the starter accounts): nginx serves <code>dist/</code> and proxies <code>/api</code>; pm2 runs the API and the seven jobs; native PostgreSQL 15. Database backups are off unless <code>EDUNEX_BACKUP_ENABLED=true</code></td></tr>
+  <tr><td>Deploys</td><td>GitHub &gt; Actions &gt; <strong>Deploy to server</strong>: over SSH it pulls <code>main</code>, installs, applies new <code>db/migrations/</code> (recorded in <code>public.edunex_migration</code>, never run twice), builds, reloads the API under pm2 and writes the Gemini key from the repository secret. Then <code>deploy/check-api.sh</code> confirms the API answering is the commit just deployed, and names any stray process holding its port</td></tr>
+</table>
+
+<h2>Repository map</h2>
+<table>
+  <tr><th style="width:18%">Path</th><th>Contents</th></tr>
+  <tr><td><code>src/</code></td><td>React app: <code>pages/</code> by module, <code>components/</code>, <code>widgets/</code>, <code>hooks/</code>, <code>auth/</code>, <code>prefs/</code>, <code>i18n/</code>, <code>api/server.ts</code></td></tr>
+  <tr><td><code>backend/app/</code></td><td><code>main.py</code> factory, <code>security.py</code>, <code>db.py</code>, <code>schemas.py</code>, <code>routers/</code>, <code>tools/</code> (jobs), AI provider, mailer</td></tr>
+  <tr><td><code>db/</code></td><td><code>schema/</code> (00–94), <code>seed/</code>, <code>starter/</code>, <code>migrations/</code>, <code>tests/</code>, <code>tools/</code></td></tr>
+  <tr><td><code>e2e/</code></td><td>Playwright journeys for every module, the AI add-on and the production-build check</td></tr>
+  <tr><td><code>deploy/</code>, <code>.github/</code></td><td>Server setup, pm2 and nginx files, the migrations runner, backups, the deploy check and the Deploy to server workflow</td></tr>
+  <tr><td><code>docs/</code></td><td>Sources of this documentation site: user guide and flows, this page, specs, status and release notes, designs, customer documents</td></tr>
+</table>
+
+<!-- ====================================================================== 17 -->
+<h1 id="security"><span class="num">24</span> Security summary, gaps and next steps</h1>
+<table>
+  <tr><th style="width:22%">Control</th><th>Implementation</th></tr>
+  <tr><td>Sessions (CC-03)</td><td>Random token in an HttpOnly, SameSite=Lax, Secure cookie (a bearer token in the phone apps); SHA-256 at rest; revocable; idle and absolute expiry; device list in Settings</td></tr>
+  <tr><td>CSRF</td><td>Per-session token required in <code>X-CSRF-Token</code> on every unsafe method; held in memory by the client</td></tr>
+  <tr><td>Passwords and codes</td><td>PBKDF2-HMAC-SHA256, 600,000 iterations; recovery codes hashed, 10-minute expiry, 5 attempts, cooldown; rate limits on sign-in and recovery</td></tr>
+  <tr><td>Tenancy (CC-01)</td><td>API scopes every query; composite foreign keys and RLS in the database; the API login cannot bypass RLS</td></tr>
+  <tr><td>Capabilities</td><td>Named, dated, scoped grants (headteacher, GPK Pentadbiran, eRPH reviewer, relief coordinator …); publishing, reviewing and relief management checked on the server</td></tr>
+  <tr><td>Evidence</td><td>Lock triggers on eRPH revisions and preschool blocks; no self-approval constraint; completed relief and published timetables kept</td></tr>
+  <tr><td>External access</td><td>Inspection passes: hashed token, scoped, time-limited, revocable, every view logged; links kept out of referrers</td></tr>
+  <tr><td>Audit (CC-12)</td><td>Append-only <code>audit_log</code> via triggers; secrets stripped. The access log lists every view, download and export of restricted records for the Headteacher</td></tr>
+  <tr><td>Secrets</td><td>Settings in <code>backend/.env</code> on the server, never in Git; the Gemini key comes from a GitHub secret; VAPID private keys stay on the server; Google Drive tokens stay in the browser</td></tr>
+</table>
+<h2>Next steps</h2>
+<ul>
+  <li>Close the items in <a href="../../status.html">the feature status</a> that wait on the customer: outside services, assessment instruments and PAJSK tables, AI prices, language reviews.</li>
+  <li>Phase 4: the rest of usage analytics once the customer agrees Release 4.1.</li>
+  <li>Release Phase 3 to production builds when the customer is ready (<code>VITE_HIDE_EARLY_RELEASES=false</code>).</li>
+</ul>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+  mermaid.initialize({
+    startOnLoad: false,
+    securityLevel: 'loose',
+    theme: 'base',
+    fontFamily: 'Plus Jakarta Sans, system-ui, sans-serif',
+    themeVariables: {
+      primaryColor: '#eaf1ff', primaryBorderColor: '#2f6bf2', primaryTextColor: '#14193a',
+      lineColor: '#4a5276', secondaryColor: '#fff4e5', tertiaryColor: '#f6f8ff',
+      clusterBkg: '#f6f8ff', clusterBorder: '#bcd3ff', fontSize: '13px',
+      actorBkg: '#eaf1ff', actorBorder: '#2f6bf2', noteBkgColor: '#fff7e6', noteBorderColor: '#e0a21b',
+    },
+    flowchart: { curve: 'basis', htmlLabels: true, useMaxWidth: true },
+    sequence: { useMaxWidth: true, mirrorActors: false },
+    er: { useMaxWidth: true },
+  });
+  document.fonts.ready
+    .then(() => mermaid.run({ querySelector: '.mermaid' }))
+    .then(() => {
+      // Keep every diagram short enough to share a page with its heading: cap the height at ~190 mm.
+      const MAX_H = 700;
+      document.querySelectorAll('.diagram svg').forEach((svg) => {
+        const vb = svg.viewBox.baseVal;
+        if (!vb || !vb.width) return;
+        const width = Math.min(svg.parentElement.clientWidth, vb.width * 1.35);
+        const height = width * vb.height / vb.width;
+        const scale = height > MAX_H ? MAX_H / height : 1;
+        svg.style.maxWidth = 'none';
+        svg.setAttribute('width', String(Math.round(width * scale)));
+        svg.setAttribute('height', String(Math.round(height * scale)));
+      });
+      window.__docReady = true;
+    })
+    .catch((e) => { document.body.insertAdjacentHTML('afterbegin', '<pre style="color:red">' + e + '</pre>'); window.__docReady = true; });
+</script>
+</body>
+</html>
