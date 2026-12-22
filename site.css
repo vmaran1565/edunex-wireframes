@@ -74,3 +74,8 @@ table.status td:nth-child(3) { width: 45%; }
 .badge { flex: 0 0 auto; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
 .done-b { background: #c6efce; color: #0b5d1e; } .prog-b { background: #ffeb9c; color: #7f6000; } .todo-b { background: #e0e0e0; color: #424242; }
 @media (max-width: 800px) { .totals { grid-template-columns: repeat(2, 1fr); } .phase-sum .bar { flex-basis: 120px; } }
+/* Scope by phase */
+.scope-toc { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 20px; color: var(--muted); }
+.phase .count { font-size: 15px; font-weight: 500; color: var(--muted); margin-left: 8px; }
+ul.scope { columns: 2 320px; column-gap: 32px; padding-left: 20px; margin: 4px 0 14px; }
+ul.scope li { break-inside: avoid; margin-bottom: 4px; }
