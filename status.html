@@ -7,12 +7,12 @@
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
-<header class="top"><a href="index.html" class="brand">EduNex <span>documentation</span></a><span class="ver">Built from f8b4a80 · 2026-12-22 10:03 UTC</span></header>
+<header class="top"><a href="index.html" class="brand">EduNex <span>documentation</span></a><span class="ver">Built from f8eb500 · 2026-12-22 10:34 UTC</span></header>
 <div class="frame">
 <nav class="side"><h2>Overview</h2><ul><li><a href="index.html">Home</a></li></ul><h2>Using EduNex</h2><ul><li><a href="user-guide/EduNex-User-Guide.html">User guide: how to use</a></li><li><a href="user-guide/EduNex-User-Flows.html#users">Who can use what</a></li><li><a href="user-guide/EduNex-User-Flows.html">User flows, step by step</a></li></ul><h2>How it is built</h2><ul><li><a href="development/source/architecture.html">Architecture and app flows</a></li></ul><h2>Status</h2><ul><li><a href="scope.html">Scope by phase</a></li><li><a href="overview.html">Module overview</a></li><li><a href="status.html" aria-current="page">Feature status</a></li></ul></nav>
 <main class="content">
 <h1 id="edunex-v2-delivery-status">EduNex v2: Delivery Status</h1>
-<p><strong>As of:</strong> 22 December 2026 (customer changes of 7 November added)<br><strong>Feature list from:</strong> the Requirements Document, docs/EduNex-Solution-Summary.pdf, Version 1.2<br><strong>Status from:</strong> the code on <code>main</code> (<code>c32bd7b</code>: PRs #33 to #103)</p>
+<p><strong>As of:</strong> 22 December 2026 (customer changes of 7 November added)<br><strong>Feature list from:</strong> the Requirements Document, docs/EduNex-Solution-Summary.pdf, Version 1.2<br><strong>Status from:</strong> the code on <code>main</code> (<code>cc1ab56</code>: PRs #33 to #104)</p>
 <h2 id="where-things-stand">Where things stand</h2>
 <p><strong>Every Phase 1 module works end to end: Module 0, the Home/Settings/Notifications shell, Module 1, Module 2 Timetable and Smart Relief, Module 3 eRPH and Module 4 Preschool</strong> (all of them by 15 Nov 2026). They run through the real API and PostgreSQL, and browser journeys check them: e2e/m0-journey.spec.ts, e2e/m0-admin-journey.spec.ts, e2e/shell-journey.spec.ts, e2e/master-journey.spec.ts, e2e/erph-journey.spec.ts, e2e/timetable-relief.spec.ts and e2e/preschool-journey.spec.ts.</p>
 <p><strong>Phase 2 is built: M9 eGerak, M8 Attendance and Student Affairs, M7 Meetings and M5 Co-curricular (27 Nov 2026) and individual assessment (D-03, 30 Nov 2026) work end to end and are live.</strong> Phase 2 stands at 31 of 36 features completed and 5 in progress, all waiting on the customer or on production AI: the customer&#39;s validated assessment instruments and answers on assessment roles, the official PAJSK lookup tables, and, for three AI drafting features, a successful live Gemini run (the test server&#39;s key had run out of credits on 10 and 13 Dec) and AI add-on prices (the per-school AI add-on is built, PR #78).</p>
@@ -105,7 +105,8 @@
 <li>22 Dec: <strong>Security headers on every page</strong>: a Content Security Policy and the other browser security headers now reach every page, script and API response, and plain http is redirected to https behind the load balancer. react-router was updated, so production web packages report no known vulnerabilities (PR #101).</li>
 <li>22 Dec: <strong>Python 3.11+ and patched dependencies</strong>: the API now needs Python 3.11 or newer and runs on FastAPI 0.135 with Starlette 1.x; the Python packages with published advisories were upgraded, leaving one Pillow advisory with no fix yet (PR #102).</li>
 <li>22 Dec: <strong>Scope by phase</strong>: a new documentation page lists the features each phase is agreed to deliver. The Phase 1 Quick Guide was removed; Help &amp; Support now opens the full user guide (PR #103).</li>
-<li>Tests as of 22 Dec (PR #102, Python 3.12): 689 API (1 skipped), 424 web and 62 schema tests pass. The eGerak late-return API test fails if run just after midnight Malaysian time, because its request crosses the day; it passes at other times. All 57 browser journeys were run on 9 Dec, twice: on a development build 56 passed (1 skipped, the hidden-Phase-3 check), and on a production-like build with Phase 3 hidden and no email (<code>E2E_HIDE_EARLY=true</code>) 45 passed (12 skipped: 9 need email, 3 are Subject Panel). The journeys now include the AI add-on journey (PR #79), and the co-curricular, preschool and panel-plans journeys can be rerun on the same scratch database.</li>
+<li>22 Dec: <strong>Every screen follows the chosen language</strong>: the English left in the School setup screens, the SuperAdmin console and a few shared parts now comes from the language files, three lists that showed internal names show words, and a test keeps it so. The server&#39;s Phase 2–4 messages are next (PR #104).</li>
+<li>Tests as of 22 Dec (PR #104): 689 API (1 skipped, Python 3.12), 425 web and 62 schema tests pass. The eGerak late-return API test fails if run just after midnight Malaysian time, because its request crosses the day; it passes at other times. All 57 browser journeys were run on 9 Dec, twice: on a development build 56 passed (1 skipped, the hidden-Phase-3 check), and on a production-like build with Phase 3 hidden and no email (<code>E2E_HIDE_EARLY=true</code>) 45 passed (12 skipped: 9 need email, 3 are Subject Panel). The journeys now include the AI add-on journey (PR #79), and the co-curricular, preschool and panel-plans journeys can be rerun on the same scratch database.</li>
 </ul>
 <table>
 <thead>
@@ -1076,7 +1077,7 @@
 <tr>
 <td>Language support across all scripts</td>
 <td><span style="background-color:#FFEB9C;color:#7F6000;padding:2px 8px;border-radius:4px;white-space:nowrap">🟡 In progress</span></td>
-<td>Phase 1 screens are in BM, English, Tamil and Chinese; the Tamil and Chinese drafts need review. Exports were checked in Word, PowerPoint, Excel and the browser with Tamil, Chinese and Jawi: Jawi reads right to left in PDF, Word and PowerPoint since PR #89; not yet tried in Office on Windows</td>
+<td>Every screen takes its text from the language files in BM, English, Tamil and Chinese, and a test fails if text is written straight into a screen (PR #104); the Tamil and Chinese drafts need review. The server&#39;s own messages are translated for Phase 1 only: 740 Phase 2–4 messages and the setup checklist&#39;s step names are still English. Exports were checked in Word, PowerPoint, Excel and the browser with Tamil, Chinese and Jawi: Jawi reads right to left in PDF, Word and PowerPoint since PR #89; not yet tried in Office on Windows</td>
 </tr>
 <tr>
 <td>AI add-on: subscription, on/off control and usage records</td>
