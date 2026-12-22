@@ -68,9 +68,9 @@
 <h2>What exists today</h2>
 <table>
   <tr><th style="width:18%">Part</th><th style="width:16%">Folder</th><th>State</th></tr>
-  <tr><td>Web app</td><td><code>src/</code></td><td>Every module of Phases 1 to 3 runs on the real API. Phase 1: Module 0 (landing, registration, sign-in, billing, SuperAdmin console), the Home shell, M1 Master Setup, M2 Timetable and Smart Relief, M3 eRPH, M4 Preschool and the public inspection view. Phase 2: M5 Co-curricular, M7 Meetings, M8 Attendance and Student Affairs, M9 eGerak and individual assessment (D-03). Phase 3: M6 Subject Panel and Presentation, M10 School Dashboard, Task Centre and Document Centre, M11 Question Bank. Phases 1 and 2 are live everywhere (<code>LIVE_PHASE = 2</code>); the Phase 3 modules are early releases (<code>EARLY_MODULES</code>) that a production build hides unless <code>VITE_HIDE_EARLY_RELEASES=false</code>. Also the Import Centre, the records gallery, Help &amp; Support with the bundled Quick Guide, and the SuperAdmin Usage tab (Phase 4, Release 4.1).</td></tr>
-  <tr><td>API</td><td><code>backend/</code></td><td>FastAPI with 67 routers, connecting to PostgreSQL as the <code>edunex_api</code> login, which is subject to row-level security. Seven scheduled jobs (notifications and Web Push, school plan, eRPH, registers, meetings, co-curricular, billing) run under pm2.</td></tr>
-  <tr><td>Database</td><td><code>db/</code></td><td>One <code>edunex</code> schema for every module (246 tables, 8 views), with row-level security, lock and audit triggers, 62 schema tests, starter and test data, and 48 dated migrations that the deploy applies.</td></tr>
+  <tr><td>Web app</td><td><code>src/</code></td><td>Every module of Phases 1 to 3 runs on the real API. Phase 1: Module 0 (landing, registration, sign-in, billing, SuperAdmin console), the Home shell, M1 Master Setup, M2 Timetable and Smart Relief, M3 eRPH, M4 Preschool and the public inspection view. Phase 2: M5 Co-curricular, M7 Meetings, M8 Attendance and Student Affairs, M9 eGerak and individual assessment (D-03). Phase 3: M6 Subject Panel and Presentation, M10 School Dashboard, Task Centre and Document Centre, M11 Question Bank. Phases 1 and 2 are live everywhere (<code>LIVE_PHASE = 2</code>); the Phase 3 modules are early releases (<code>EARLY_MODULES</code>) that a production build hides unless <code>VITE_HIDE_EARLY_RELEASES=false</code>. Also the Import Centre, the records gallery, Help &amp; Support with the bundled Quick Guide, the SuperAdmin Usage tab (Phase 4, Release 4.1), and My AI use and the school's AI use (Release 4.2).</td></tr>
+  <tr><td>API</td><td><code>backend/</code></td><td>FastAPI with 68 routers, connecting to PostgreSQL as the <code>edunex_api</code> login, which is subject to row-level security. Seven scheduled jobs (notifications and Web Push, school plan, eRPH, registers, meetings, co-curricular, billing) run under pm2.</td></tr>
+  <tr><td>Database</td><td><code>db/</code></td><td>One <code>edunex</code> schema for every module (247 tables, 8 views), with row-level security, lock and audit triggers, 62 schema tests, starter and test data, and 49 dated migrations that the deploy applies.</td></tr>
   <tr><td>Mobile</td><td><code>android/</code>, <code>ios/</code></td><td>Capacitor wrappers around the same web build (<code>make mobile</code>, <code>make apk</code>). The apps sign in with a bearer token and send <code>X-EduNex-Client</code>.</td></tr>
   <tr><td>Tooling</td><td><code>Makefile</code>, <code>deploy/</code>, <code>docs/</code>, <code>e2e/</code></td><td><code>make install</code> / <code>dev</code> / <code>test</code>; Playwright browser journeys; the GitHub "Deploy to server" workflow; this documentation site (<code>make docs-serve</code>).</td></tr>
 </table>
@@ -102,12 +102,12 @@ flowchart TB
     SW["Service worker<br/>app shell · offline page · Web Push"]
   end
   subgraph Server["One server · nginx · pm2"]
-    R["FastAPI · 67 routers"]
+    R["FastAPI · 68 routers"]
     SEC["Security<br/>session or bearer · CSRF · rate limits · capabilities"]
     JOBS["7 scheduled jobs"]
     FILES[("Stored files<br/>server disk")]
   end
-  PG[("PostgreSQL 15<br/>edunex schema · RLS · 246 tables")]
+  PG[("PostgreSQL 15<br/>edunex schema · RLS · 247 tables")]
   subgraph Outside["Outside services, optional"]
     MAIL["Email<br/>SMTP or API"]
     PUSH["Browser push<br/>services"]
@@ -207,7 +207,7 @@ flowchart TB
 <table>
   <tr><th style="width:30%">Routers</th><th>Purpose</th></tr>
   <tr><td><code>auth</code>, <code>me</code>, <code>account</code>, <code>web_push</code></td><td>Sign-in with rate limits, sessions and devices, password recovery, preferences, notifications, profile, push subscriptions (M0, shell)</td></tr>
-  <tr><td><code>schools</code>, <code>join</code>, <code>platform</code>, <code>school_admin</code>, <code>billing</code>, <code>access_log</code>, <code>usage</code></td><td>Registration, SuperAdmin review and console, invitations and approval, delegated duties, billing, the AI add-on per school, the restricted access log, usage analytics (M0, Phase 4)</td></tr>
+  <tr><td><code>schools</code>, <code>join</code>, <code>platform</code>, <code>school_admin</code>, <code>billing</code>, <code>access_log</code>, <code>usage</code>, <code>ai_use</code></td><td>Registration, SuperAdmin review and console, invitations and approval, delegated duties, billing, the AI add-on per school, the restricted access log, usage analytics (M0, Phase 4)</td></tr>
   <tr><td><code>master</code>, <code>plan</code>, <code>plan_import</code>, <code>imports</code>, <code>import_kinds</code>, <code>curriculum_admin</code>, <code>setup_quality</code>, <code>continuity</code>, <code>templates</code>, <code>records_gallery</code></td><td>M1 Master Setup, the Import Centre, the SuperAdmin curriculum workbook, year rollover, document templates, past years' records</td></tr>
   <tr><td><code>timetable</code>, <code>timetable_import</code>, <code>my_timetable_scan</code>, <code>relief</code></td><td>M2: versions, clashes, publishing, scan imports, Smart Relief</td></tr>
   <tr><td><code>erph</code>, <code>erph_reminders</code>, <code>erph_export</code>, <code>erph_templates</code>, <code>erph_ai</code>, <code>inspection</code></td><td>M3 and M4 lesson plans, reviews, exports, templates, AI drafts, inspection passes</td></tr>
@@ -619,10 +619,15 @@ flowchart LR
   SI -- "wrong password" --> FAIL[("sign_in_failure<br/>no password or address")]
   REQ["Any signed-in request<br/>at most once a minute"] --> MA["mark_active(membership)"] --> AD[("activity_day<br/>member · day")]
   AD & SESS & FAIL --> TAB["SuperAdmin Usage tab<br/>overview · trend · schools · CSV<br/>Dropping: 40% under the 4-week average"]
-  AIL[("ai_request_log")] --> TAB
+  AIL[("ai_request_log<br/>+ outcome")] --> TAB
+  APPLY["Apply · use · copy · discard<br/>in each AI panel"] -- "outcome only rises" --> AIL
+  AIL --> MINE["Settings › My AI use<br/>own requests"]
+  AIL --> SCH["School administration › AI use<br/>staff by name"]
+  PRICE[("ai_price<br/>USD per million tokens, from a date")] --> TAB
 </pre>
-<div class="caption">Figure 21 — Release 4.1: counts only, shown when <code>EDUNEX_USAGE_ANALYTICS=true</code></div>
+<div class="caption">Figure 21 — Releases 4.1 and 4.2: the SuperAdmin sees counts and estimated AI cost per school, never names; shown when <code>EDUNEX_USAGE_ANALYTICS=true</code></div>
 </div>
+<p>Release 4.2 adds what each person did with an AI suggestion (<code>outcome</code>: applied, partly applied or discarded, set by the AI panels and by saving a question or slides built from one; it only ever rises, so a request counts once) and the <code>ai_price</code> table, which the SuperAdmin fills in so each request is costed at the price in force on its day. Each person sees their own use; the school's administrators and the Headteacher see their staff by name; the SuperAdmin stays per school until the customer decides otherwise. Prompts and answers are never stored.</p>
 
 <!-- ====================================================================== 16 -->
 <h1 id="devops"><span class="num">23</span> Development, testing, environments and deploys</h1>
@@ -664,7 +669,7 @@ flowchart LR
 <h2>Next steps</h2>
 <ul>
   <li>Close the items in <a href="../../status.html">the feature status</a> that wait on the customer: outside services, assessment instruments and PAJSK tables, AI prices, language reviews.</li>
-  <li>Phase 4: the rest of usage analytics once the customer agrees Release 4.1.</li>
+  <li>Phase 4: the customer to agree Releases 4.1 and 4.2 and the AI prices; then module-opened events (4.3) and the Headteacher usage view (4.4).</li>
   <li>Release Phase 3 to production builds when the customer is ready (<code>VITE_HIDE_EARLY_RELEASES=false</code>).</li>
 </ul>
 
