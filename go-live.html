@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What's needed to go live · EduNex docs</title>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="top"><a href="index.html" class="brand">EduNex <span>documentation</span></a><span class="ver">Built from b04d3ce · 2026-12-22 11:13 UTC</span></header>
+<div class="frame">
+<nav class="side"><h2>Overview</h2><ul><li><a href="index.html">Home</a></li></ul><h2>Using EduNex</h2><ul><li><a href="user-guide/EduNex-User-Guide.html">User guide: how to use</a></li><li><a href="user-guide/EduNex-User-Flows.html#users">Who can use what</a></li><li><a href="user-guide/EduNex-User-Flows.html">User flows, step by step</a></li></ul><h2>How it is built</h2><ul><li><a href="development/source/architecture.html">Architecture and app flows</a></li></ul><h2>Status</h2><ul><li><a href="scope.html">Scope by phase</a></li><li><a href="overview.html">Module overview</a></li><li><a href="status.html">Feature status</a></li></ul><h2>Going live</h2><ul><li><a href="go-live.html" aria-current="page">What's needed to go live</a></li></ul></nav>
+<main class="content">
+<h1 id="whats-needed-to-go-live">What&#39;s needed to go live</h1>
+<p>EduNex is built. To run every module end to end for real schools, it needs a few outside accounts and services, as listed below. Some are bought, some are free accounts, and some are details only you can give.</p>
+<p>Prices are indicative, as of December 2026. Check each provider&#39;s own price list before buying. Accounts should be opened <strong>in the name of the business that sells EduNex</strong>, so that they stay with the business. The developer is then added to each account, to set it up.</p>
+<h2 id="at-a-glance">At a glance</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Item</th>
+<th>What it&#39;s for</th>
+<th>Modules that need it</th>
+<th>Cost</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><a href="#1-cloud-hosting">Cloud hosting</a></td>
+<td>The server that runs EduNex, its database and stored files</td>
+<td>Every module</td>
+<td>Monthly, by server size</td>
+<td>Needed for production</td>
+</tr>
+<tr>
+<td>2</td>
+<td><a href="#2-domain-name">Domain name</a></td>
+<td>The web address schools use, e.g. <code>edunex.my</code></td>
+<td>Every module</td>
+<td>Yearly</td>
+<td>Needed</td>
+</tr>
+<tr>
+<td>3</td>
+<td><a href="#3-email-sending-service">Email sending service</a></td>
+<td>Sign-up codes, password resets, invitations, reminders, notices</td>
+<td>Sign-in and registration, billing, eRPH reminders, relief, school plan, meetings, Student Affairs, notifications</td>
+<td>Free tier, then monthly</td>
+<td>Needed</td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="#4-gemini-api-ai-add-on">Gemini API (AI add-on)</a></td>
+<td>Reads timetable scans and school plans, and drafts suggestions</td>
+<td>Timetable, school plan, eRPH, meetings, co-curriculum, Student Affairs, presentations, question bank</td>
+<td>Pay as you go</td>
+<td><strong>Decided: Gemini.</strong> Needs a paid billing account</td>
+</tr>
+<tr>
+<td>5</td>
+<td><a href="#5-google-cloud-project-google-sign-in-and-drive">Google Cloud project</a></td>
+<td>Sign in with Google (DELIMa), and Save to Google Drive</td>
+<td>Sign-in, Word exports</td>
+<td>Free</td>
+<td>Needed</td>
+</tr>
+<tr>
+<td>6</td>
+<td><a href="#6-google-play-developer-account">Google Play developer account</a></td>
+<td>Publishing the Android app</td>
+<td>Android app</td>
+<td>USD 25, once</td>
+<td>Needed for the Android app</td>
+</tr>
+<tr>
+<td>7</td>
+<td><a href="#7-apple-developer-program">Apple Developer Program</a></td>
+<td>Publishing the iPhone and iPad app</td>
+<td>iOS app</td>
+<td>USD 99 a year</td>
+<td>Needed for the iOS app</td>
+</tr>
+<tr>
+<td>8</td>
+<td><a href="#8-whatsapp-gateway-optional">WhatsApp gateway</a></td>
+<td>WhatsApp copies of notices and reminders</td>
+<td>Relief, reminders, school plan, Student Affairs notices</td>
+<td>Per message</td>
+<td>Optional; your choice of provider, then built</td>
+</tr>
+<tr>
+<td>9</td>
+<td><a href="#9-payment-gateway-optional">Payment gateway</a></td>
+<td>Online payment of school and teacher plans</td>
+<td>Billing</td>
+<td>Fee per payment</td>
+<td>Optional; today schools pay by invoice and upload proof</td>
+</tr>
+<tr>
+<td>10</td>
+<td><a href="#10-off-site-backup-storage">Off-site backup storage</a></td>
+<td>A copy of the database and files away from the server</td>
+<td>Every module</td>
+<td>Monthly, small</td>
+<td>Needed for production</td>
+</tr>
+<tr>
+<td>11</td>
+<td><a href="#11-details-only-you-can-give">Details only you can give</a></td>
+<td>Contact details, policies, prices, translation review</td>
+<td>Landing page, emails, app stores, billing</td>
+<td>—</td>
+<td>Needed</td>
+</tr>
+</tbody></table>
+<h2 id="1-cloud-hosting">1. Cloud hosting</h2>
+<p><strong>What to buy:</strong> one cloud server account, for example Amazon Web Services (AWS), which the test server already uses.</p>
+<ul>
+<li><strong>Server:</strong> one Linux server with about 2 processors and 4 to 8 GB of memory is enough for the first schools. It can grow later without changes to EduNex.</li>
+<li><strong>Database:</strong> PostgreSQL, either on the same server (cheapest) or as a managed database such as Amazon RDS (backups and patching handled by AWS, at a higher cost).</li>
+<li><strong>Disk:</strong> room for uploaded files (logos, scans, evidence, panel files). Start with about 50 GB.</li>
+<li><strong>HTTPS:</strong> a certificate for the web address. It is free, from AWS or Let&#39;s Encrypt.</li>
+<li><strong>Region:</strong> choose one near Malaysia, such as Singapore or Malaysia, so pages load quickly and data stays in the region.</li>
+</ul>
+<p><strong>Details we need from you:</strong> the account, with the developer added to it, and a payment card on the account.</p>
+<h2 id="2-domain-name">2. Domain name</h2>
+<p><strong>What to buy:</strong> the web address for EduNex, from a domain registrar. A <code>.my</code> or <code>.com.my</code> name comes from a MYNIC reseller; a <code>.com</code> from any registrar.</p>
+<p><strong>Details we need from you:</strong> access to the domain&#39;s DNS settings. The developer points the address at the server and adds the email records in item 3.</p>
+<h2 id="3-email-sending-service">3. Email sending service</h2>
+<p>EduNex sends its own email: sign-up and verification codes, password resets, staff invitations, school registration, billing reminders, and copies of in-app notifications and reminders. Without it, these flows stay switched off.</p>
+<p><strong>What to buy:</strong> an email sending service. Any one of these works:</p>
+<ul>
+<li><strong>Amazon SES:</strong> cheapest when the server is on AWS, but the account must ask AWS to lift its sending limits first.</li>
+<li><strong>Brevo, Mailgun, Postmark, SendGrid or Resend:</strong> each has a free or low-cost starting plan.</li>
+<li><strong>Microsoft 365 or Google Workspace:</strong> a business mailbox can also send. It is fine at first, but has daily limits.</li>
+</ul>
+<p><strong>Details we need from you:</strong></p>
+<ul>
+<li>the sending address, for example <code>no-reply@</code> your domain;</li>
+<li>a support address where replies should go;</li>
+<li>access to add the provider&#39;s records to the domain&#39;s DNS (SPF, DKIM and DMARC), so that email isn&#39;t marked as spam.</li>
+</ul>
+<h2 id="4-gemini-api-ai-add-on">4. Gemini API (AI add-on)</h2>
+<p><strong>Decided:</strong> production uses Google&#39;s Gemini API for every AI feature. Schools only get AI when they subscribe to the AI add-on, and the SuperAdmin turns it on per school.</p>
+<p><strong>What to buy:</strong> a Gemini API key on the <strong>paid tier</strong>. In Google AI Studio or Google Cloud, link the key&#39;s project to a billing account with a payment card. Free keys and prepaid credits stop working when they run out: the test server&#39;s key ran out of credits on 10 and 13 December. On the paid tier, Google does not use the requests to improve its products.</p>
+<ul>
+<li><strong>How it&#39;s charged:</strong> pay as you go, by the amount of text and images sent and received. A timetable scan costs more than a short lesson-plan suggestion. EduNex already caps how long each AI reply can be.</li>
+<li><strong>Set a budget alert</strong> on the billing account, so that a surprise bill can&#39;t happen.</li>
+</ul>
+<p><strong>Details we need from you:</strong> the API key, given privately to the developer. Never send it by email or chat. The developer keeps it in the deployment&#39;s secret store, never in documents or code. We also need the AI add-on price you will charge schools.</p>
+<h2 id="5-google-cloud-project-google-sign-in-and-drive">5. Google Cloud project (Google sign-in and Drive)</h2>
+<p><strong>What to set up (free):</strong> one Google Cloud project for EduNex. It can be the same project as the Gemini key.</p>
+<ul>
+<li><strong>Sign in with Google:</strong> an OAuth client ID, so that teachers can sign in with their DELIMa (<code>moe-dl.edu.my</code>) Google account.</li>
+<li><strong>Save to Google Drive:</strong> turn on the Google Drive API in the same project. Teachers can then save Word exports to their own Drive. EduNex only gets access to the files it creates.</li>
+<li><strong>Consent screen:</strong> Google shows the app&#39;s name, logo, privacy policy and terms when someone signs in, so it needs these. Google may ask to verify the app before it is open to everyone.</li>
+</ul>
+<p><strong>Details we need from you:</strong> the project, with the developer added to it, and the app&#39;s name, logo, support email, privacy policy link and terms link.</p>
+<h2 id="6-google-play-developer-account">6. Google Play developer account</h2>
+<p><strong>What to buy:</strong> a Google Play Console account, USD 25 once.</p>
+<ul>
+<li>Register it as an <strong>organisation</strong>, under the business&#39;s registration (SSM). Google asks for a D-U-N-S number, which is free from Dun &amp; Bradstreet but can take a few weeks.</li>
+<li>A new <em>personal</em> account must first run a closed test with at least 12 testers for 14 days. An organisation account doesn&#39;t have to.</li>
+<li>The store listing needs an app icon, screenshots, a short and full description, a privacy policy link, a data-safety form and a content rating. The developer can prepare the screenshots and the technical answers.</li>
+</ul>
+<p><strong>Details we need from you:</strong> the account, with the developer invited as a user, and the D-U-N-S number.</p>
+<h2 id="7-apple-developer-program">7. Apple Developer Program</h2>
+<p><strong>What to buy:</strong> an Apple Developer Program membership, USD 99 a year.</p>
+<ul>
+<li>Register it as an <strong>organisation</strong>, which also needs the D-U-N-S number from item 6.</li>
+<li>The iOS app is built and uploaded from a Mac with Xcode.</li>
+<li>Apple reviews every release. The reviewer needs a working demo school account, and the app must work fully inside the app rather than sending people to the website.</li>
+<li>Apple normally requires Sign in with Apple when an app offers Google sign-in. Education apps that sign in with a school&#39;s own accounts, such as DELIMa, are exempt.</li>
+</ul>
+<p><strong>Details we need from you:</strong> the membership, with the developer added to the team, and the same store texts, privacy policy and screenshots as for Google Play.</p>
+<h2 id="8-whatsapp-gateway-optional">8. WhatsApp gateway (optional)</h2>
+<p>WhatsApp copies of relief notices, reminders and guardian notices are part of the requirements, but they wait on your choice of provider. Email and in-app notifications already work.</p>
+<p><strong>What to buy:</strong> a WhatsApp Business Platform account, either directly from Meta or through a provider such as Twilio, 360dialog or a Malaysian reseller. It needs a phone number used only for this, a verified Meta business, and message templates approved by Meta.</p>
+<ul>
+<li><strong>How it&#39;s charged:</strong> per message (per conversation), by Meta, plus any provider fee.</li>
+<li>Once you have chosen a provider, the developer builds the WhatsApp channel and tests it.</li>
+</ul>
+<h2 id="9-payment-gateway-optional">9. Payment gateway (optional)</h2>
+<p>Today schools and teachers pay EduNex by invoice, then upload proof of payment. EduNex checks it and sends a receipt. A payment gateway would let them pay online with FPX or a card.</p>
+<p><strong>What to buy:</strong> a merchant account with a Malaysian gateway, such as Billplz, toyyibPay, iPay88, Stripe or SenangPay. They charge a fee per payment and need the business&#39;s SSM registration and bank account. Once you have chosen a gateway, the developer connects it.</p>
+<h2 id="10-off-site-backup-storage">10. Off-site backup storage</h2>
+<p>EduNex can back up its database every hour, and keep daily and weekly copies, on the server. It is switched off on the test server. For production, there should also be a copy somewhere other than the server.</p>
+<p><strong>What to buy:</strong> a storage bucket, for example Amazon S3, Backblaze B2 or Google Cloud Storage. The cost is small: a few ringgit a month for the first schools. With a managed database (item 1), its own backups also count.</p>
+<h2 id="11-details-only-you-can-give">11. Details only you can give</h2>
+<ul>
+<li><strong>Contact details</strong> shown on the landing page, in emails and in Help &amp; Support: support email, phone and WhatsApp number.</li>
+<li><strong>Prices:</strong> school plans, individual teacher plans and the AI add-on.</li>
+<li><strong>A privacy policy and terms of use</strong> on the website. Google sign-in, Google Play and the App Store all ask for them. A lawyer familiar with Malaysia&#39;s Personal Data Protection Act should review them, since EduNex holds pupils&#39; records.</li>
+<li><strong>Translation review:</strong> a native speaker to check the Tamil and Chinese text across the app.</li>
+</ul>
+<h2 id="what-is-free-and-needs-nothing-bought">What is free and needs nothing bought</h2>
+<ul>
+<li><strong>Browser notifications (Web Push):</strong> the server makes its own keys.</li>
+<li><strong>HTTPS certificates:</strong> free from AWS or Let&#39;s Encrypt.</li>
+<li><strong>Google sign-in and Drive:</strong> free, in the Google Cloud project from item 5.</li>
+<li><strong>The Android and iOS apps themselves:</strong> built from the same code as the website. Only the store accounts (items 6 and 7) are paid.</li>
+</ul>
+
+</main>
+</div>
+</body>
+</html>
