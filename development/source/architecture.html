@@ -68,11 +68,11 @@
 <h2>What exists today</h2>
 <table>
   <tr><th style="width:18%">Part</th><th style="width:16%">Folder</th><th>State</th></tr>
-  <tr><td>Web app</td><td><code>src/</code></td><td>Every module of Phases 1 to 3 runs on the real API. Phase 1: Module 0 (landing, registration, sign-in, billing, SuperAdmin console), the Home shell, M1 Master Setup, M2 Timetable and Smart Relief, M3 eRPH, M4 Preschool and the public inspection view. Phase 2: M5 Co-curricular, M7 Meetings, M8 Attendance and Student Affairs, M9 eGerak and individual assessment (D-03). Phase 3: M6 Subject Panel and Presentation, M10 School Dashboard, Task Centre and Document Centre, M11 Question Bank. Phases 1 and 2 are live everywhere (<code>LIVE_PHASE = 2</code>); the Phase 3 modules are early releases (<code>EARLY_MODULES</code>) that a production build hides unless <code>VITE_HIDE_EARLY_RELEASES=false</code>. Also the Import Centre, the records gallery, Help &amp; Support with the bundled user guide, the SuperAdmin Usage tab (Phase 4, Release 4.1), and My AI use and the school's AI use (Release 4.2).</td></tr>
+  <tr><td>Web app</td><td><code>src/</code></td><td>Every module of Phases 1 to 3 runs on the real API. Phase 1: Module 0 (landing, registration, sign-in, billing, SuperAdmin console), the Home shell, M1 Master Setup, M2 Timetable and Smart Relief, M3 eRPH, M4 Preschool and the public inspection view. Phase 2: M5 Co-curricular, M7 Meetings, M8 Attendance and Student Affairs, M9 eGerak and individual assessment (D-03). Phase 3: M6 Subject Panel and Presentation, M10 School Dashboard, Task Centre and Document Centre, M11 Question Bank. Phases 1 and 2 are live everywhere (<code>LIVE_PHASE = 2</code>); the Phase 3 modules are early releases (<code>EARLY_MODULES</code>) that a production build hides unless a build setting shows them. Also the Import Centre, the records gallery, Help &amp; Support with the bundled user guide, the SuperAdmin Usage tab (Phase 4, Release 4.1), and My AI use and the school's AI use (Release 4.2).</td></tr>
   <tr><td>API</td><td><code>backend/</code></td><td>FastAPI with 68 routers, connecting to PostgreSQL as the <code>edunex_api</code> login, which is subject to row-level security. Seven scheduled jobs (notifications and Web Push, school plan, eRPH, registers, meetings, co-curricular, billing) run under pm2.</td></tr>
   <tr><td>Database</td><td><code>db/</code></td><td>One <code>edunex</code> schema for every module (247 tables, 8 views), with row-level security, lock and audit triggers, 62 schema tests, starter and test data, and 49 dated migrations that the deploy applies.</td></tr>
-  <tr><td>Mobile</td><td><code>android/</code>, <code>ios/</code></td><td>Capacitor wrappers around the same web build (<code>make mobile</code>, <code>make apk</code>). The apps sign in with a bearer token and send <code>X-EduNex-Client</code>.</td></tr>
-  <tr><td>Tooling</td><td><code>Makefile</code>, <code>deploy/</code>, <code>docs/</code>, <code>e2e/</code></td><td><code>make install</code> / <code>dev</code> / <code>test</code>; Playwright browser journeys; the GitHub "Deploy to server" workflow; this documentation site (<code>make docs-serve</code>).</td></tr>
+  <tr><td>Mobile</td><td><code>android/</code>, <code>ios/</code></td><td>Capacitor wrappers around the same web build. The apps sign in with a bearer token and send <code>X-EduNex-Client</code>.</td></tr>
+  <tr><td>Tooling</td><td><code>Makefile</code>, <code>deploy/</code>, <code>docs/</code>, <code>e2e/</code></td><td>Playwright browser journeys; the GitHub "Deploy to server" workflow; this documentation site.</td></tr>
 </table>
 <div class="box note"><strong>Read the diagrams with this in mind</strong><p>Solid boxes are built and in use. Dashed arrows and the word <em>planned</em> mark parts that are optional or wait on an outside account: Google sign-in (client ID), SMTP, the payment and WhatsApp gateways, and Gemini credits for live AI.</p></div>
 
@@ -200,7 +200,7 @@ flowchart TB
   RT --> ST["Settings<br/>EDUNEX_* env"]
   RT --> ML["Mailer<br/>SMTP or API log"]
   RT --> EX["AI provider (add-on)<br/>checked per school · None when off"]
-  RT --> FS["Stored files<br/>EDUNEX_UPLOAD_DIR"]
+  RT --> FS["Stored files<br/>server disk"]
 </pre>
 <div class="caption">Figure 3 — request handling inside the API</div>
 </div>
@@ -578,7 +578,7 @@ flowchart TB
 
 <!-- ====================================================================== 15 -->
 <h1 id="flow-ai"><span class="num">20</span> Flow: the AI add-on</h1>
-<p class="lead">AI is a paid add-on per school (decided 9 Dec 2026): the SuperAdmin switches it on for a period, and the server also needs <code>EDUNEX_AI_ENABLED=true</code> with a provider key. Production uses Google Gemini, with the key kept in a GitHub secret and written to the server by the deploy.</p>
+<p class="lead">AI is a paid add-on per school (decided 9 Dec 2026): the SuperAdmin switches it on for a period, and the server also needs AI switched on, with a provider key. Production uses Google Gemini, with the key kept in a GitHub secret and written to the server by the deploy.</p>
 <div class="diagram">
 <pre class="mermaid">
 flowchart LR
@@ -604,7 +604,7 @@ flowchart LR
 <!-- ====================================================================== files -->
 <h1 id="flow-files"><span class="num">21</span> Flow: files, exports and Google Drive</h1>
 <ul>
-  <li><strong>Stored files</strong> (evidence, attachments, receipts, imports) are kept on the server's disk under <code>EDUNEX_UPLOAD_DIR</code> (decided 15 Dec 2026) and served only through the API, after the same permission check as their record. <code>app.tools.check_files</code> finds files missing on disk.</li>
+  <li><strong>Stored files</strong> (evidence, attachments, receipts, imports) are kept on the server's disk (decided 15 Dec 2026) and served only through the API, after the same permission check as their record. <code>app.tools.check_files</code> finds files missing on disk.</li>
   <li><strong>Exports</strong> are made on request in the school's identity: Word, PDF from print pages, PowerPoint decks and Excel. Exports of restricted records are logged in the access log.</li>
   <li><strong>Save to Google Drive</strong> is optional: the person's browser asks Google for <code>drive.file</code> access, fetches the export from the API as for a download, and uploads it to their own Drive. The server never sees a Google token. Student Affairs, attendance, assessment, PAJSK/SEGAK and exam-paper exports stay inside EduNex.</li>
   <li><strong>Past years</strong>: the records gallery shows the current school year and the two before it; teachers who moved see their own former-school plans read-only and may copy them. In the holiday between two school years, the year just ended stays the current one.</li>
@@ -625,7 +625,7 @@ flowchart LR
   AIL --> SCH["School administration › AI use<br/>staff by name"]
   PRICE[("ai_price<br/>USD per million tokens, from a date")] --> TAB
 </pre>
-<div class="caption">Figure 21 — Releases 4.1 and 4.2: the SuperAdmin sees counts and estimated AI cost per school, never names; shown when <code>EDUNEX_USAGE_ANALYTICS=true</code></div>
+<div class="caption">Figure 21 — Releases 4.1 and 4.2: the SuperAdmin sees counts and estimated AI cost per school, never names; shown when a server setting turns it on</div>
 </div>
 <p>Release 4.2 adds what each person did with an AI suggestion (<code>outcome</code>: applied, partly applied or discarded, set by the AI panels and by saving a question or slides built from one; it only ever rises, so a request counts once) and the <code>ai_price</code> table, which the SuperAdmin fills in so each request is costed at the price in force on its day. Each person sees their own use; the school's administrators and the Headteacher see their staff by name; the SuperAdmin stays per school until the customer decides otherwise. Prompts and answers are never stored.</p>
 
@@ -633,12 +633,12 @@ flowchart LR
 <h1 id="devops"><span class="num">23</span> Development, testing, environments and deploys</h1>
 <table>
   <tr><th style="width:22%">Environment</th><th>What runs</th></tr>
-  <tr><td>Local dev</td><td><code>make dev</code>: Vite on :5173 (proxy <code>/api</code>), Uvicorn on :8000; PostgreSQL with <code>edunex_dev</code> (schema + starter data: 4 schools, 41 accounts)</td></tr>
-  <tr><td>Tests</td><td><code>make test</code>: Vitest/jsdom (420), pytest against <code>edunex_api_test</code> with each test rolled back (678), SQL tests on <code>edunex_test</code> (62)</td></tr>
-  <tr><td>Browser journeys</td><td>Playwright (57 journeys in <code>e2e/</code>) against a scratch stack with its own API, web server and database; <code>E2E_HIDE_EARLY=true</code> runs them as a production build</td></tr>
-  <tr><td>Documentation</td><td><code>make docs-serve</code> builds this site and serves it on :8090; <code>make docs</code> and <code>make docs-api</code> regenerate the database and API references</td></tr>
-  <tr><td>Test server</td><td>One Amazon Linux 2023 EC2 server with test data only (the <code>edunex_uat</code> database and the starter accounts): nginx serves <code>dist/</code> and proxies <code>/api</code>; pm2 runs the API and the seven jobs; native PostgreSQL 15. Database backups are off unless <code>EDUNEX_BACKUP_ENABLED=true</code></td></tr>
-  <tr><td>Deploys</td><td>GitHub &gt; Actions &gt; <strong>Deploy to server</strong>: over SSH it pulls <code>main</code>, installs, applies new <code>db/migrations/</code> (recorded in <code>public.edunex_migration</code>, never run twice), builds, reloads the API under pm2 and writes the Gemini key from the repository secret. Then <code>deploy/check-api.sh</code> confirms the API answering is the commit just deployed, and names any stray process holding its port</td></tr>
+  <tr><td>Local dev</td><td>Vite on :5173 (proxy <code>/api</code>), Uvicorn on :8000; PostgreSQL with <code>edunex_dev</code> (schema + starter data: 4 schools, 41 accounts)</td></tr>
+  <tr><td>Tests</td><td>Vitest/jsdom (420), pytest against <code>edunex_api_test</code> with each test rolled back (678), SQL tests on <code>edunex_test</code> (62)</td></tr>
+  <tr><td>Browser journeys</td><td>Playwright (57 journeys in <code>e2e/</code>) against a scratch stack with its own API, web server and database; they can also run as a production build</td></tr>
+  <tr><td>Documentation</td><td>This site is built from the repository, and the database and API references are regenerated from the code</td></tr>
+  <tr><td>Test server</td><td>One Amazon Linux 2023 EC2 server with test data only (a test database and the starter accounts): nginx serves <code>dist/</code> and proxies <code>/api</code>; pm2 runs the API and the seven jobs; native PostgreSQL 15. Database backups are off unless a server setting turns them on</td></tr>
+  <tr><td>Deploys</td><td>GitHub &gt; Actions &gt; <strong>Deploy to server</strong>: over SSH it pulls <code>main</code>, installs, applies new <code>db/migrations/</code> (recorded in <code>public.edunex_migration</code>, never run twice), builds, reloads the API under pm2 and writes the Gemini key from the repository secret. Then a check confirms the API answering is the commit just deployed, and names any stray process holding its port</td></tr>
 </table>
 
 <h2>Repository map</h2>
@@ -664,13 +664,13 @@ flowchart LR
   <tr><td>Evidence</td><td>Lock triggers on eRPH revisions and preschool blocks; no self-approval constraint; completed relief and published timetables kept</td></tr>
   <tr><td>External access</td><td>Inspection passes: hashed token, scoped, time-limited, revocable, every view logged; links kept out of referrers</td></tr>
   <tr><td>Audit (CC-12)</td><td>Append-only <code>audit_log</code> via triggers; secrets stripped. The access log lists every view, download and export of restricted records for the Headteacher</td></tr>
-  <tr><td>Secrets</td><td>Settings in <code>backend/.env</code> on the server, never in Git; the Gemini key comes from a GitHub secret; VAPID private keys stay on the server; Google Drive tokens stay in the browser</td></tr>
+  <tr><td>Secrets</td><td>Settings in a private file on the server, never in Git; the Gemini key comes from a GitHub secret; VAPID private keys stay on the server; Google Drive tokens stay in the browser</td></tr>
 </table>
 <h2>Next steps</h2>
 <ul>
   <li>Close the items in <a href="../../status.html">the feature status</a> that wait on the customer: outside services, assessment instruments and PAJSK tables, AI prices, language reviews.</li>
   <li>Phase 4: the customer to agree Releases 4.1 and 4.2 and the AI prices; then module-opened events (4.3) and the Headteacher usage view (4.4).</li>
-  <li>Release Phase 3 to production builds when the customer is ready (<code>VITE_HIDE_EARLY_RELEASES=false</code>).</li>
+  <li>Release Phase 3 to production builds when the customer is ready.</li>
 </ul>
 
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
