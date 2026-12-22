@@ -7,17 +7,17 @@
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
-<header class="top"><a href="index.html" class="brand">EduNex <span>documentation</span></a><span class="ver">Built from 9a30107 · 2026-12-22 15:58 UTC</span></header>
+<header class="top"><a href="index.html" class="brand">EduNex <span>documentation</span></a><span class="ver">Built from cd4c7a4 · 2026-12-22 16:23 UTC</span></header>
 <div class="frame">
 <nav class="side"><h2>Overview</h2><ul><li><a href="index.html">Home</a></li></ul><h2>Using EduNex</h2><ul><li><a href="user-guide/EduNex-User-Guide.html">User guide: how to use</a></li><li><a href="user-guide/EduNex-User-Flows.html#users">Who can use what</a></li><li><a href="user-guide/EduNex-User-Flows.html">User flows, step by step</a></li></ul><h2>How it is built</h2><ul><li><a href="development/source/architecture.html">Architecture and app flows</a></li></ul><h2>Status</h2><ul><li><a href="scope.html">Scope by phase</a></li><li><a href="overview.html">Module overview</a></li><li><a href="status.html" aria-current="page">Feature status</a></li></ul><h2>Going live</h2><ul><li><a href="go-live.html">What's needed to go live</a></li></ul></nav>
 <main class="content">
 <h1 id="edunex-v2-delivery-status">EduNex v2: Delivery Status</h1>
-<p><strong>As of:</strong> 22 December 2026 (customer changes of 7 November added)<br><strong>Feature list from:</strong> the Requirements Document, docs/EduNex-Solution-Summary.pdf, Version 1.2<br><strong>Status from:</strong> the code on <code>main</code> (<code>ae054f3</code>: PRs #33 to #113)</p>
+<p><strong>As of:</strong> 22 December 2026 (customer changes of 7 November added)<br><strong>Feature list from:</strong> the Requirements Document, docs/EduNex-Solution-Summary.pdf, Version 1.2<br><strong>Status from:</strong> the code on <code>main</code> (<code>25fdf15</code>: PRs #33 to #114)</p>
 <h2 id="where-things-stand">Where things stand</h2>
 <p><strong>Every Phase 1 module works end to end: Module 0, the Home/Settings/Notifications shell, Module 1, Module 2 Timetable and Smart Relief, Module 3 eRPH and Module 4 Preschool</strong> (all of them by 15 Nov 2026). They run through the real API and PostgreSQL, and browser journeys check them: e2e/m0-journey.spec.ts, e2e/m0-admin-journey.spec.ts, e2e/shell-journey.spec.ts, e2e/master-journey.spec.ts, e2e/erph-journey.spec.ts, e2e/timetable-relief.spec.ts and e2e/preschool-journey.spec.ts.</p>
 <p><strong>Phase 2 is built: M9 eGerak, M8 Attendance and Student Affairs, M7 Meetings and M5 Co-curricular (27 Nov 2026) and individual assessment (D-03, 30 Nov 2026) work end to end and are live.</strong> Phase 2 stands at 31 of 36 features completed and 5 in progress, all waiting on the customer or on production AI: the customer&#39;s validated assessment instruments and answers on assessment roles, the official PAJSK lookup tables, and, for three AI drafting features, a successful live Gemini run (the test server&#39;s key had run out of credits on 10 and 13 Dec) and AI add-on prices (the per-school AI add-on is built, PR #78).</p>
 <p><strong>Phase 3 is built: M6 annual subject panels, the six-folder digital hub, and panel and curriculum committee meetings through M7 work end to end and are live</strong>, with strategic plans, interventions and improvement programmes (30 Nov 2026), the panel report route, aggregate PBD and UASA analysis and the curriculum dashboard (5 Dec 2026), and Officer Presentation Mode, formal presentations with PowerPoint and PDF export and the AI slide builder (6 Dec 2026). <strong>Module 6 is complete.</strong> <strong>Module 10 is complete</strong>: the School Dashboard, the Task Centre, the unified review inbox, the Document Centre, reporting packs and the notification overview with Help &amp; Support (6 Dec 2026), and metric definitions versioned, labelled when stale and translated (7 Dec 2026), released early with the Subject Panel. <strong>Module 11 is complete</strong>: teachers write questions in seven types with their answers, rubrics, curriculum links and rights declaration (7 Dec 2026), in the Question Bank, released early; the school panel and EduNex reviewers appointed by the SuperAdmin review and publish them to the school and shared banks, which teachers search (7 Dec 2026); teachers build practice sets from their eRPH lessons by SK, SP and difficulty mix, issue them and print a pupil copy and an answer key (7 Dec 2026); teachers set confidential school exam papers in sections with marks and coverage checked, reviewed by the subject panel&#39;s Head and confirmed by the GPK Pentadbiran (7 Dec 2026); confirmed papers get a Set B with an answer map, and papers, practice sets and answer keys are exported as school-branded PDF and Word (7 Dec 2026); with the AI add-on, teachers ask for a suggested question, answer key, wrong options or rubric, check it and apply it, and revisions built from one are marked AI-assisted (8 Dec 2026). <strong>Every Phase 3 feature is built (8 Dec 2026).</strong></p>
-<p><strong>Phase 4, usage analytics, was added on 6 Dec 2026 at the customer&#39;s request as the final phase.</strong> It covers how schools use EduNex, including AI requests per person, and it starts once every flow in Phases 1 to 3 is completed. Release 4.1, a SuperAdmin Usage tab with counts per school, was built on 21 Dec 2026 (PR #92), and Release 4.2, AI use per person, on 22 Dec (PR #100), both with the proposed defaults before the customer had answered; their 5 features stay In progress until the customer agrees them. The other 2 are Yet to start. Design: usage-analytics.md.</p>
+<p><strong>Phase 4, usage analytics, was added on 6 Dec 2026 at the customer&#39;s request as the final phase.</strong> It covers how schools use EduNex, including AI requests per person, and it starts once every flow in Phases 1 to 3 is completed. Release 4.1, a SuperAdmin Usage tab with counts per school, was built on 21 Dec 2026 (PR #92), Release 4.2, AI use per person, on 22 Dec (PR #100), and Releases 4.3 (which modules people open, PR #113) and 4.4 (the school&#39;s own Usage tab, PR #114) the same day, all with the proposed defaults before the customer had answered; their 6 features stay In progress until the customer agrees them. The nightly daily totals are Yet to start: the design adds them only once the Usage page gets slow. Design: usage-analytics.md.</p>
 <p><strong>What the customer sees: production builds show Phases 1 and 2</strong> (the website and the phone apps, since PR #47; Phase 1 only from PR #32 to PR #46). The Phase 3 early releases (the Subject Panel, Presentation, the School Dashboard, the Task Centre, Documents and the Question Bank) are visible in development, and in production only when a build setting shows them. The live site and the test APK change after the next rebuild and deploy.</p>
 <p><strong>The 11 Phase 1 features still In progress all wait on outside input:</strong> an SMTP account, a Google OAuth client ID, a payment gateway and confirmed prices, a WhatsApp gateway, a successful live Gemini run (the test server&#39;s key had run out of credits on 10 and 13 Dec) and AI add-on prices for the AI features (the per-school AI add-on is built, PR #78), real contact details, and a native speaker&#39;s review of the Tamil and Chinese text.</p>
 <p><strong>Since 15 Nov:</strong></p>
@@ -115,7 +115,8 @@
 <li>22 Dec: <strong>eGerak tests after midnight</strong>: the two eGerak time tests no longer fail when run just after midnight Malaysian time (PR #111).</li>
 <li>22 Dec: <strong>Printable pages on phones</strong>: reports, lesson plans, exam papers and receipts shown in the phone apps&#39; viewer now have side margins instead of running to the screen edge; printing is unchanged (PR #112).</li>
 <li>22 Dec: <strong>Usage analytics Release 4.3</strong>: the SuperAdmin&#39;s Usage tab now shows which modules each school uses, as people and times opened over 30 days, counts only (PR #113).</li>
-<li>Tests as of 22 Dec (PR #113): 697 API (1 skipped, Python 3.12), 434 web and 62 schema tests pass. The eGerak time tests now pass at any hour; just after midnight they skip only while no such movement can exist yet that day (PR #111). All 57 browser journeys were run on 9 Dec, twice: on a development build 56 passed (1 skipped, the hidden-Phase-3 check), and on a production-like build with Phase 3 hidden and no email 45 passed (12 skipped: 9 need email, 3 are Subject Panel). The journeys now include the AI add-on journey (PR #79), and the co-curricular, preschool and panel-plans journeys can be rerun on the same scratch database.</li>
+<li>22 Dec: <strong>Usage analytics Release 4.4</strong>: School administration has a <strong>Usage</strong> tab for the Headteacher and the school&#39;s administrators, naming the staff not active in 14 days, with active staff, modules opened and imports (PR #114).</li>
+<li>Tests as of 22 Dec (PR #114): 701 API (1 skipped, Python 3.12), 436 web and 62 schema tests pass. The eGerak time tests now pass at any hour; just after midnight they skip only while no such movement can exist yet that day (PR #111). All 57 browser journeys were run on 9 Dec, twice: on a development build 56 passed (1 skipped, the hidden-Phase-3 check), and on a production-like build with Phase 3 hidden and no email 45 passed (12 skipped: 9 need email, 3 are Subject Panel). The journeys now include the AI add-on journey (PR #79), and the co-curricular, preschool and panel-plans journeys can be rerun on the same scratch database.</li>
 </ul>
 <table>
 <thead>
@@ -152,8 +153,8 @@
 <td>Phase 4</td>
 <td>7</td>
 <td align="right">0</td>
-<td align="right">5</td>
-<td align="right">2</td>
+<td align="right">6</td>
+<td align="right">1</td>
 </tr>
 <tr>
 <td>All phases (shared)</td>
@@ -166,8 +167,8 @@
 <td><strong>Total</strong></td>
 <td><strong>147</strong></td>
 <td align="right"><strong>122</strong></td>
-<td align="right"><strong>23</strong></td>
-<td align="right"><strong>2</strong></td>
+<td align="right"><strong>24</strong></td>
+<td align="right"><strong>1</strong></td>
 </tr>
 </tbody></table>
 <h2 id="how-status-is-decided">How status is decided</h2>
@@ -1020,8 +1021,8 @@
 </tr>
 <tr>
 <td>Headteacher usage view for their own school (optional)</td>
-<td><span style="background-color:#E0E0E0;color:#424242;padding:2px 8px;border-radius:4px;white-space:nowrap">⚪ Yet to start</span></td>
-<td>—</td>
+<td><span style="background-color:#FFEB9C;color:#7F6000;padding:2px 8px;border-radius:4px;white-space:nowrap">🟡 In progress</span></td>
+<td>Built (PR #114), off unless a server setting turns it on: School administration &gt; Usage, for the school&#39;s administrators and the Headteacher: staff active in 7 days with a 12-week trend, staff not active in 14 days by name, modules opened and imports. Waits on the customer agreeing the default (question 6: the school sees names)</td>
 </tr>
 </tbody></table>
 <h2 id="all-phases-shared-requirements">All phases: Shared requirements</h2>
