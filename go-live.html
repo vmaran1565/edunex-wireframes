@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
-<header class="top"><a href="index.html" class="brand">EduNex <span>documentation</span></a><span class="ver">Built from a40fe1d · 2026-12-26 09:12 UTC</span></header>
+<header class="top"><a href="index.html" class="brand">EduNex <span>documentation</span></a><span class="ver">Built from 7485abd · 2026-12-26 09:34 UTC</span></header>
 <div class="frame">
 <nav class="side"><h2>Overview</h2><ul><li><a href="index.html">Home</a></li></ul><h2>Using EduNex</h2><ul><li><a href="user-guide/EduNex-User-Guide.html">User guide: how to use</a></li><li><a href="user-guide/EduNex-User-Flows.html#users">Who can use what</a></li><li><a href="user-guide/EduNex-User-Flows.html">User flows, step by step</a></li></ul><h2>How it is built</h2><ul><li><a href="development/source/architecture.html">Architecture and app flows</a></li></ul><h2>Status</h2><ul><li><a href="scope.html">Scope by phase</a></li><li><a href="overview.html">Module overview</a></li><li><a href="status.html">Feature status</a></li></ul><h2>Going live</h2><ul><li><a href="go-live.html" aria-current="page">What's needed to go live</a></li></ul></nav>
 <main class="content">
@@ -28,11 +28,11 @@
 </thead>
 <tbody><tr>
 <td>1</td>
-<td><a href="#1-cloud-hosting">Cloud hosting</a></td>
+<td><a href="#1-server-hosting">Server hosting</a></td>
 <td>The server that runs EduNex, its database and stored files</td>
 <td>Every module</td>
 <td>Monthly, by server size</td>
-<td>Needed for production</td>
+<td>Needed for production. <strong>Planned:</strong> a server in a Malaysian data centre</td>
 </tr>
 <tr>
 <td>2</td>
@@ -115,16 +115,20 @@
 <td>Needed</td>
 </tr>
 </tbody></table>
-<h2 id="1-cloud-hosting">1. Cloud hosting</h2>
-<p><strong>What to buy:</strong> one cloud server account, for example Amazon Web Services (AWS), which the test server already uses.</p>
+<h2 id="1-server-hosting">1. Server hosting</h2>
+<p><strong>What to buy:</strong> one Linux server, either a dedicated or virtual server from a hosting provider in a <strong>Malaysian data centre</strong> (the plan since December 2026), or a cloud server such as Amazon Web Services (AWS), which the test server uses. EduNex sets itself up the same way on both.</p>
 <ul>
-<li><strong>Server:</strong> one Linux server with about 2 processors and 4 to 8 GB of memory is enough for the first schools. It can grow later without changes to EduNex.</li>
-<li><strong>Database:</strong> PostgreSQL, either on the same server (cheapest) or as a managed database such as Amazon RDS (backups and patching handled by AWS, at a higher cost).</li>
-<li><strong>Disk:</strong> room for uploaded files (logos, scans, evidence, panel files). Start with about 50 GB.</li>
-<li><strong>HTTPS:</strong> a certificate for the web address. It is free, from AWS or Let&#39;s Encrypt.</li>
-<li><strong>Region:</strong> choose one near Malaysia, such as Singapore or Malaysia, so pages load quickly and data stays in the region.</li>
+<li><strong>Processor and memory:</strong> 4 or more processor cores and 16 GB of memory is plenty for the first schools; 32 GB leaves room for growth. A recent Intel Xeon generation is better than an older one, which no longer gets security updates.</li>
+<li><strong>Disk:</strong> two SSDs (or NVMe) of about 480 GB to 1 TB, mirrored (RAID 1), so one disk can fail without losing anything. SSDs matter more than size: the database needs fast disks, and EduNex won&#39;t need terabytes for years.</li>
+<li><strong>Operating system:</strong> <strong>AlmaLinux 9 or Rocky Linux 9</strong> (64-bit), with full administrator (root) access. Windows Server is not suitable: EduNex runs on Linux. No control panel (cPanel, Plesk) is needed.</li>
+<li><strong>Database:</strong> PostgreSQL on the same server, installed by EduNex&#39;s setup.</li>
+<li><strong>Network:</strong> one fixed public IP address, 100 Mbps or more, and unmetered data. Ports 80 and 443 open to everyone, and 22 (remote login) for the administrators.</li>
+<li><strong>Remote console:</strong> IPMI or KVM access, to reach the server when the network or system is down.</li>
+<li><strong>HTTPS:</strong> free certificates from Let&#39;s Encrypt, set up and renewed automatically.</li>
+<li><strong>Support:</strong> hardware replacement included, and DDoS protection if offered.</li>
+<li><strong>Backups:</strong> EduNex backs up its own database every hour, but a copy must also be kept away from the server (item 10). A provider backup service is a useful extra.</li>
 </ul>
-<p><strong>Details we need from you:</strong> the account, with the developer added to it, and a payment card on the account.</p>
+<p><strong>Details we need from you:</strong> the server&#39;s login for the developer (with a key, not a password sent by chat), and the provider&#39;s support contact. A separate list for the provider and your IT team is available from the developer.</p>
 <h2 id="2-domain-name">2. Domain name</h2>
 <p><strong>What to buy:</strong> the web address for EduNex, from a domain registrar. A <code>.my</code> or <code>.com.my</code> name comes from a MYNIC reseller; a <code>.com</code> from any registrar.</p>
 <p><strong>Details we need from you:</strong> access to the domain&#39;s DNS settings. The developer points the address at the server and adds the email records in item 3.</p>
@@ -132,7 +136,7 @@
 <p>EduNex sends its own email: sign-up and verification codes, password resets, staff invitations, school registration, billing reminders, and copies of in-app notifications and reminders. Without it, these flows stay switched off.</p>
 <p><strong>What to buy:</strong> an email sending service. Any one of these works:</p>
 <ul>
-<li><strong>Amazon SES:</strong> cheapest when the server is on AWS, but the account must ask AWS to lift its sending limits first.</li>
+<li><strong>Amazon SES:</strong> low cost and works from any server, but the account must ask AWS to lift its sending limits first.</li>
 <li><strong>Brevo, Mailgun, Postmark, SendGrid or Resend:</strong> each has a free or low-cost starting plan.</li>
 <li><strong>Microsoft 365 or Google Workspace:</strong> a business mailbox can also send. It is fine at first, but has daily limits.</li>
 </ul>
@@ -187,7 +191,7 @@
 <p><strong>What to buy:</strong> a merchant account with a Malaysian gateway, such as Billplz, toyyibPay, iPay88, Stripe or SenangPay. They charge a fee per payment and need the business&#39;s SSM registration and bank account. Once you have chosen a gateway, the developer connects it.</p>
 <h2 id="10-off-site-backup-storage">10. Off-site backup storage</h2>
 <p>EduNex can back up its database every hour, and keep daily and weekly copies, on the server. It is switched off on the test server. For production, there should also be a copy somewhere other than the server.</p>
-<p><strong>What to buy:</strong> a storage bucket, for example Amazon S3, Backblaze B2 or Google Cloud Storage. The cost is small: a few ringgit a month for the first schools. With a managed database (item 1), its own backups also count.</p>
+<p><strong>What to buy:</strong> a storage bucket, for example Amazon S3, Backblaze B2 or Google Cloud Storage. The cost is small: a few ringgit a month for the first schools. A backup service from the hosting provider is a useful extra, but keep this copy too: it survives the provider itself having a problem.</p>
 <h2 id="11-details-only-you-can-give">11. Details only you can give</h2>
 <ul>
 <li><strong>Contact details</strong> shown on the landing page, in emails and in Help &amp; Support: support email, phone and WhatsApp number.</li>
@@ -198,7 +202,7 @@
 <h2 id="what-is-free-and-needs-nothing-bought">What is free and needs nothing bought</h2>
 <ul>
 <li><strong>Browser notifications (Web Push):</strong> the server makes its own keys.</li>
-<li><strong>HTTPS certificates:</strong> free from AWS or Let&#39;s Encrypt.</li>
+<li><strong>HTTPS certificates:</strong> free from Let&#39;s Encrypt, renewed automatically.</li>
 <li><strong>Google sign-in and Drive:</strong> free, in the Google Cloud project from item 5.</li>
 <li><strong>The Android and iOS apps themselves:</strong> built from the same code as the website. Only the store accounts (items 6 and 7) are paid.</li>
 </ul>
