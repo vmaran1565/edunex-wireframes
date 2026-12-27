@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
-<header class="top"><a href="index.html" class="brand">EduNex <span>documentation</span></a><span class="ver">Built from 1fc53f5 · 2026-12-27 16:53 UTC</span></header>
+<header class="top"><a href="index.html" class="brand">EduNex <span>documentation</span></a><span class="ver">Built from 60b81b0 · 2026-12-27 17:23 UTC</span></header>
 <div class="frame">
 <nav class="side"><h2>Overview</h2><ul><li><a href="index.html">Home</a></li></ul><h2>Using EduNex</h2><ul><li><a href="user-guide/EduNex-User-Guide.html">User guide: how to use</a></li><li><a href="user-guide/EduNex-User-Flows.html#users">Who can use what</a></li><li><a href="user-guide/EduNex-User-Flows.html">User flows, step by step</a></li></ul><h2>How it is built</h2><ul><li><a href="development/source/architecture.html">Architecture and app flows</a></li></ul><h2>Status</h2><ul><li><a href="scope.html">Scope by phase</a></li><li><a href="overview.html">Module overview</a></li><li><a href="status.html">Feature status</a></li></ul><h2>Going live</h2><ul><li><a href="go-live.html" aria-current="page">What's needed to go live</a></li></ul></nav>
 <main class="content">
@@ -126,6 +126,7 @@
 <li><strong>Remote console:</strong> IPMI or KVM access, to reach the server when the network or system is down.</li>
 <li><strong>HTTPS:</strong> free certificates from Let&#39;s Encrypt, set up and renewed automatically.</li>
 <li><strong>Support:</strong> hardware replacement included, and DDoS protection if offered.</li>
+<li><strong>Monitoring:</strong> EduNex checks the server itself every 5 minutes (disk space, the disks&#39; health, the mirrored disks, the database, the website and its certificate) and emails when something is wrong. It can&#39;t report the server being switched off, so ask the provider for their uptime and hardware alerts, including for any hardware RAID card.</li>
 <li><strong>Backups:</strong> EduNex backs up its own database every hour, but a copy must also be kept away from the server (item 10). A provider backup service is a useful extra.</li>
 </ul>
 <p><strong>Details we need from you:</strong> the server&#39;s login for the developer (with a key, not a password sent by chat), and the provider&#39;s support contact. A separate list for the provider and your IT team is available from the developer.</p>
@@ -197,12 +198,14 @@
 <li><strong>Contact details</strong> shown on the landing page, in emails and in Help &amp; Support: support email, phone and WhatsApp number.</li>
 <li><strong>Prices:</strong> school plans, individual teacher plans and the AI add-on.</li>
 <li><strong>A privacy policy and terms of use</strong> on the website. Google sign-in, Google Play and the App Store all ask for them. A lawyer familiar with Malaysia&#39;s Personal Data Protection Act should review them, since EduNex holds pupils&#39; records.</li>
+<li><strong>Who is alerted about the server:</strong> one or two email addresses that get the server health alerts. Without them, every SuperAdmin gets them.</li>
 <li><strong>Translation review:</strong> a native speaker to check the Tamil and Chinese text across the app.</li>
 </ul>
 <h2 id="what-is-free-and-needs-nothing-bought">What is free and needs nothing bought</h2>
 <ul>
 <li><strong>Browser notifications (Web Push):</strong> the server makes its own keys.</li>
 <li><strong>HTTPS certificates:</strong> free from Let&#39;s Encrypt, renewed automatically.</li>
+<li><strong>Server health alerts:</strong> built into EduNex; they only need the email service from item 3.</li>
 <li><strong>Google sign-in and Drive:</strong> free, in the Google Cloud project from item 5.</li>
 <li><strong>The Android and iOS apps themselves:</strong> built from the same code as the website. Only the store accounts (items 6 and 7) are paid.</li>
 </ul>
