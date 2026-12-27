@@ -7,12 +7,12 @@
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
-<header class="top"><a href="index.html" class="brand">EduNex <span>documentation</span></a><span class="ver">Built from 98f777b · 2026-12-27 04:21 UTC</span></header>
+<header class="top"><a href="index.html" class="brand">EduNex <span>documentation</span></a><span class="ver">Built from 23e4551 · 2026-12-27 04:50 UTC</span></header>
 <div class="frame">
 <nav class="side"><h2>Overview</h2><ul><li><a href="index.html">Home</a></li></ul><h2>Using EduNex</h2><ul><li><a href="user-guide/EduNex-User-Guide.html">User guide: how to use</a></li><li><a href="user-guide/EduNex-User-Flows.html#users">Who can use what</a></li><li><a href="user-guide/EduNex-User-Flows.html">User flows, step by step</a></li></ul><h2>How it is built</h2><ul><li><a href="development/source/architecture.html">Architecture and app flows</a></li></ul><h2>Status</h2><ul><li><a href="scope.html">Scope by phase</a></li><li><a href="overview.html">Module overview</a></li><li><a href="status.html" aria-current="page">Feature status</a></li></ul><h2>Going live</h2><ul><li><a href="go-live.html">What's needed to go live</a></li></ul></nav>
 <main class="content">
 <h1 id="edunex-v2-delivery-status">EduNex v2: Delivery Status</h1>
-<p><strong>As of:</strong> 22 December 2026 (customer changes of 7 November added)<br><strong>Feature list from:</strong> the Requirements Document, docs/EduNex-Solution-Summary.pdf, Version 1.2<br><strong>Status from:</strong> the code on <code>main</code> (<code>ec4cfeb</code>: PRs #33 to #120)</p>
+<p><strong>As of:</strong> 22 December 2026 (customer changes of 7 November added)<br><strong>Feature list from:</strong> the Requirements Document, docs/EduNex-Solution-Summary.pdf, Version 1.2<br><strong>Status from:</strong> the code on <code>main</code> (<code>24d00f1</code>: PRs #33 to #121)</p>
 <h2 id="where-things-stand">Where things stand</h2>
 <p><strong>Every Phase 1 module works end to end: Module 0, the Home/Settings/Notifications shell, Module 1, Module 2 Timetable and Smart Relief, Module 3 eRPH and Module 4 Preschool</strong> (all of them by 15 Nov 2026). They run through the real API and PostgreSQL, and browser journeys check them: e2e/m0-journey.spec.ts, e2e/m0-admin-journey.spec.ts, e2e/shell-journey.spec.ts, e2e/master-journey.spec.ts, e2e/erph-journey.spec.ts, e2e/timetable-relief.spec.ts and e2e/preschool-journey.spec.ts.</p>
 <p><strong>Phase 2 is built: M9 eGerak, M8 Attendance and Student Affairs, M7 Meetings and M5 Co-curricular (27 Nov 2026) and individual assessment (D-03, 30 Nov 2026) work end to end and are live.</strong> Phase 2 stands at 31 of 36 features completed and 5 in progress, all waiting on the customer or on production AI: the customer&#39;s validated assessment instruments and answers on assessment roles, the official PAJSK lookup tables, and, for three AI drafting features, a successful live Gemini run (the test server&#39;s key had run out of credits on 10 and 13 Dec) and AI add-on prices (the per-school AI add-on is built, PR #78).</p>
@@ -122,6 +122,7 @@
 <li>26 Dec: <strong>School addresses built</strong>: each school can now have its own address with its name and logo on the sign-in page, one sign-in covering every address, and emails linking to the school&#39;s address; off until the school domain is set, and needs wildcard DNS and a certificate before use (PR #118).</li>
 <li>26 Dec: <strong>Google and Drive on school addresses</strong>: on a school&#39;s own address, Google sign-in and Save to Drive now go through the main www address, the only one Google accepts, and come back to the school; off until the school domain is set (PR #119).</li>
 <li>27 Dec: <strong>School addresses ready for the server</strong>: the server setup can now serve every school at its own address with one wildcard certificate, and sends the bare domain to www; tried in a test container, waiting on the domain, the server and the choice of DNS host (PR #120).</li>
+<li>27 Dec: <strong>The letter or MC with absence evidence</strong>: the guardian&#39;s letter or the MC itself can now be attached to absence evidence, as up to five PDFs or photos that only the Class Teacher, HEM managers and whoever recorded it can open, each opening logged (PR #121).</li>
 <li>Tests as of 22 Dec (PR #114): 701 API (1 skipped, Python 3.12), 436 web and 62 schema tests pass. The eGerak time tests now pass at any hour; just after midnight they skip only while no such movement can exist yet that day (PR #111). All 57 browser journeys were run on 9 Dec, twice: on a development build 56 passed (1 skipped, the hidden-Phase-3 check), and on a production-like build with Phase 3 hidden and no email 45 passed (12 skipped: 9 need email, 3 are Subject Panel). The journeys now include the AI add-on journey (PR #79), and the co-curricular, preschool and panel-plans journeys can be rerun on the same scratch database.</li>
 </ul>
 <table>
@@ -640,7 +641,7 @@
 <tr>
 <td>Absence evidence recorded for guardians</td>
 <td><span style="background-color:#C6EFCE;color:#0B5D1E;padding:2px 8px;border-radius:4px;white-space:nowrap">🟢 Completed</span></td>
-<td>— (recorded on the guardian&#39;s behalf for specific dates and decided per date; accepted makes a day Excused, never Present; every decision is kept and readings are logged; tested in a browser). Uploading the letter or MC file itself is not built yet</td>
+<td>— (recorded on the guardian&#39;s behalf for specific dates and decided per date; accepted makes a day Excused, never Present; every decision is kept and readings are logged; tested in a browser). The letter or MC itself can be attached as up to five restricted PDFs or photos, each opening logged</td>
 </tr>
 <tr>
 <td>Attendance follow-up alerts and draft warning letters</td>
