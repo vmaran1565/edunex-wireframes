@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>EduNex — Checking the eRPH KPM features</title>
+<link rel="stylesheet" href="doc.css">
+<style>
+  table.check td:nth-child(1) { width: 6%; white-space: nowrap; }
+  table.check td:nth-child(2) { width: 34%; }
+  table.check td:nth-child(4) { width: 5%; }
+  table.check td:nth-child(5) { width: 14%; }
+</style>
+</head>
+<body>
+<div style="position:sticky;top:0;z-index:9999;background:#14213d;color:#fff;font:14px/1.4 system-ui,sans-serif;padding:8px 16px"><a href="../index.html" style="color:#ffcc00;text-decoration:none;font-weight:600">← EduNex documentation</a></div>
+
+<section class="cover">
+  <div class="brand"><svg viewBox="0 0 56 64" aria-hidden="true">
+      <polygon points="28,0 56,10 56,42 28,64 0,42 0,10" fill="#ffcc00"/>
+      <polygon points="28,5 51,13 51,40 28,58 5,40 5,13" fill="#fff"/>
+      <g transform="translate(28 30) scale(.36)">
+        <g fill="#cc0001"><ellipse rx="18" ry="30" cy="-24"/><ellipse rx="18" ry="30" cy="-24" transform="rotate(72)"/><ellipse rx="18" ry="30" cy="-24" transform="rotate(144)"/><ellipse rx="18" ry="30" cy="-24" transform="rotate(216)"/><ellipse rx="18" ry="30" cy="-24" transform="rotate(288)"/></g>
+        <circle r="9" fill="#8e0000"/><line x2="14" y2="-26" stroke="#ffcc00" stroke-width="3" stroke-linecap="round"/><circle cx="15" cy="-28" r="4" fill="#ffcc00"/>
+      </g>
+    </svg> EduNex</div>
+  <h1>Checking the eRPH KPM features</h1>
+  <p class="subtitle">A step-by-step checklist for the features built from your eRPH KPM workbooks: school lesson plan lists, the Approach group in lesson plans, and loading Kurikulum Persekolahan 2027.</p>
+  <div class="meta">
+    <strong>EduNex v2 · test version · January 2027</strong><br>
+    The pictures show the demo school <em>SJK(T) Sri Demo</em> and a small made-up workbook. Every name and record in them is made up.
+  </div>
+</section>
+
+<section class="toc">
+  <h1 style="break-before: avoid">Contents</h1>
+  <ol>
+    <li><span>1</span><a href="#start">Before you start</a></li>
+    <li><span>2</span><a href="#lists">Lesson plan lists (Headteacher)</a></li>
+    <li><span>3</span><a href="#plan">The lesson plan (teacher)</a></li>
+    <li><span>4</span><a href="#load">Loading Kurikulum Persekolahan 2027 (SuperAdmin)</a></li>
+    <li><span>5</span><a href="#schools">What schools see after publishing</a></li>
+    <li><span>6</span><a href="#decide">What we need you to decide</a></li>
+  </ol>
+</section>
+
+<!-- ====================================================================== 1 -->
+<h1 id="start"><span class="num">1</span> Before you start</h1>
+<p class="lead">You shared three eRPH KPM workbooks with us on 2 January 2027: secondary school, primary school and preschool (Kumpulan A). EduNex now has three features built from them. This guide takes you through checking each one. Tick each row as you go, and write anything that looks wrong in the Notes column.</p>
+<table>
+  <tr><th style="width:30%">Feature</th><th>What it does</th></tr>
+  <tr><td>Lesson plan lists</td><td>Each school keeps its own lists for section 5 of the lesson plan, starting from the lists in the workbooks' MENU sheets.</td></tr>
+  <tr><td>The Approach group</td><td>Section 5 of the lesson plan gains PAK21, multiple intelligences, methods, strategies and KBKK.</td></tr>
+  <tr><td>Kurikulum Persekolahan 2027</td><td>EduNex reads the Year 1 standards in the primary workbook's DSKP sheet, shows a preview, and keeps them as drafts until someone reviews and approves every standard.</td></tr>
+</table>
+<div class="box note"><strong>What you need</strong>
+<ul>
+  <li>The <strong>test server</strong> we gave you. It holds test data only, so anything you change there can be thrown away.</li>
+  <li>Three accounts: a <strong>Headteacher</strong>, a <strong>teacher</strong> at the same school and a <strong>SuperAdmin</strong>. Use the starter accounts we sent you; sign-in details are never written in this guide.</li>
+  <li>For chapter 4, the <strong>primary school (SR) workbook</strong> as an .xlsx file and the <strong>official DSKP</strong> documents.</li>
+</ul></div>
+<div class="box tip"><strong>Publishing can't be undone</strong><p>A published curriculum can only be retired, even on the test server. In chapter 4, stop before <em>Terbitkan</em> (Publish) unless you have checked every standard.</p></div>
+
+<!-- ====================================================================== 2 -->
+<h1 id="lists"><span class="num">2</span> Lesson plan lists (Headteacher)</h1>
+<p class="lead">Sign in as the Headteacher. Open your account menu and choose <em>Pentadbiran sekolah</em> (School administration), then the <em>Senarai RPH</em> (Lesson plan lists) tab.</p>
+<figure><img src="screenshots/79-lesson-plan-lists.jpg" alt="Lesson plan lists"><figcaption>School administration › Lesson plan lists</figcaption></figure>
+<ol class="marks">
+  <li><strong><em>Senarai RPH</em> (Lesson plan lists)</strong>: one box for each list. Click a list to open it.</li>
+  <li><strong>One item per line</strong>: type, change or remove items.</li>
+  <li><strong><em>Simpan senarai</em> (Save list)</strong>.</li>
+</ol>
+<table class="check">
+  <tr><th>#</th><th>Do this</th><th>You should see</th><th>✓</th><th>Notes</th></tr>
+  <tr><td>2.1</td><td>Sign in as a teacher and open your account menu.</td><td>There is no <em>School administration</em> item. Only the Headteacher and school administrators edit the lists.</td><td></td><td></td></tr>
+  <tr><td>2.2</td><td>As the Headteacher, open <em>Senarai RPH</em>.</td><td>11 lists: EMK, Nilai, KBAT, i-Think, Bahan bantu mengajar, PBD, PAK21, Kecerdasan pelbagai, Kaedah, Strategi dan pendekatan and KBKK. Each says <em>lalai EduNex</em> (EduNex default) and how many items it has. KBAT, i-Think and PBD also say <em>satu bagi setiap RPH</em> (one per plan).</td><td></td><td></td></tr>
+  <tr><td>2.3</td><td>Open each list and compare it with the MENU sheet in your workbooks.</td><td>The items match, or any difference is one you are happy with.</td><td></td><td></td></tr>
+  <tr><td>2.4</td><td>In PAK21, add a line such as <em>Carousel</em> and press <em>Simpan senarai</em>.</td><td>PAK21 now says it is your school's list, with one more item.</td><td></td><td></td></tr>
+  <tr><td>2.5</td><td>Try to save an empty list, then a line longer than 120 characters.</td><td>EduNex refuses both and says why. A list holds 1 to 80 items.</td><td></td><td></td></tr>
+  <tr><td>2.6</td><td>On PAK21, press <em>Guna senarai lalai EduNex</em> (Use the EduNex default).</td><td>PAK21 goes back to the EduNex list.</td><td></td><td></td></tr>
+</table>
+
+<!-- ====================================================================== 3 -->
+<h1 id="plan"><span class="num">3</span> The lesson plan (teacher)</h1>
+<p class="lead">Sign in as the teacher. Open <em>eRPH</em>, then <em>Cipta / Sunting RPH</em> (Create / Edit Lesson) for a lesson on your timetable, and scroll to section 5.</p>
+<figure style="width:75%;margin-left:auto;margin-right:auto"><img src="screenshots/28-erph-editor.jpg" alt="Create / Edit Lesson"><figcaption>Section 5, with the <em>Pendekatan</em> (Approach) group under PBD</figcaption></figure>
+<table class="check">
+  <tr><th>#</th><th>Do this</th><th>You should see</th><th>✓</th><th>Notes</th></tr>
+  <tr><td>3.1</td><td>Look at section 5.</td><td>EMK, Nilai, KBAT, i-Think, Bahan bantu mengajar and PBD, then a <strong>Pendekatan</strong> (Approach) group: PAK21, Kecerdasan pelbagai, Kaedah, Strategi dan pendekatan and KBKK.</td><td></td><td></td></tr>
+  <tr><td>3.2</td><td>Tick a few items in each group, including two in KBAT.</td><td>Most groups take several items; KBAT, i-Think and PBD take one. The plan saves itself (<em>Disimpan</em>).</td><td></td><td></td></tr>
+  <tr><td>3.3</td><td>As the Headteacher, add an item to PAK21 (as in 2.4). As the teacher, reload the plan.</td><td>The new item is there to tick.</td><td></td><td></td></tr>
+  <tr><td>3.4</td><td>As the teacher, tick the new item. As the Headteacher, remove it from the list. As the teacher, reload the plan.</td><td>The plan still shows it ticked, although it has left the list: plans already written keep what they chose.</td><td></td><td></td></tr>
+  <tr><td>3.5</td><td>Open the plan's printable view, or download it.</td><td>A <em>Pendekatan</em> row lists the Approach items you ticked.</td><td></td><td></td></tr>
+  <tr><td>3.6</td><td>If the school has the AI add-on, press <em>Cadang</em> (Suggest) under <em>Cadang dengan AI</em>.</td><td>Suggestions for section 5 use only items on your school's lists.</td><td></td><td></td></tr>
+</table>
+
+<!-- ====================================================================== 4 -->
+<h1 id="load"><span class="num">4</span> Loading Kurikulum Persekolahan 2027 (SuperAdmin)</h1>
+<p class="lead">Sign in as the SuperAdmin, open the <em>Kurikulum</em> (Curriculum) tab, and press <em>Muatkan buku kerja eRPH KPM</em> (Load eRPH KPM workbook).</p>
+<h2>Upload and preview</h2>
+<figure><img src="screenshots/80-erph-kpm-preview.jpg" alt="eRPH KPM workbook preview"><figcaption>The preview, before anything is saved (a small made-up workbook)</figcaption></figure>
+<ol class="marks">
+  <li><strong><em>Pilih fail .xlsx</em> (Choose .xlsx file)</strong>: the primary school workbook.</li>
+  <li><strong><em>Pratonton</em> (Preview)</strong>: reads the DSKP sheet and shows one row for each subject, school type and language, with its number of standards. Nothing is saved yet.</li>
+  <li><strong><em>Standard (n)</em></strong>: opens the tree of themes, topics, SKs and SPs. Codes EduNex had to make up, where the workbook has none, are marked <em>kod tiada dalam sumber</em> (code not in the source). <em>Tidak diambil</em> (Left out), at the foot, lists what wasn't taken, and why.</li>
+  <li><strong><em>Cipta draf</em> (Create the drafts)</strong>: saves one draft for each row.</li>
+</ol>
+<h2>Review and approve</h2>
+<p>On a draft in the curriculum list, press <em>Semak standard</em> (Review standards).</p>
+<figure><img src="screenshots/81-erph-kpm-review.jpg" alt="Review standards"><figcaption>Reviewing a draft: one standard approved, one ticked</figcaption></figure>
+<ol class="marks">
+  <li><strong><em>Luluskan yang ditanda</em> (Approve ticked)</strong>: approves the standards you have ticked, after checking them against the official DSKP.</li>
+  <li><strong><em>Luluskan semua</em> (Approve all)</strong>: approves every standard, after you confirm.</li>
+  <li><strong><em>Tanda belum disemak</em> (Mark ticked not reviewed)</strong>: undoes an approval.</li>
+  <li><strong><em>Diluluskan</em> (Approved)</strong> or <em>Belum disemak</em> (Not reviewed), for each standard.</li>
+</ol>
+<table class="check">
+  <tr><th>#</th><th>Do this</th><th>You should see</th><th>✓</th><th>Notes</th></tr>
+  <tr><td>4.1</td><td>Press <em>Muatkan buku kerja eRPH KPM</em>.</td><td>A note saying every standard arrives not reviewed, because a third party copied it.</td><td></td><td></td></tr>
+  <tr><td>4.2</td><td>Choose an .xlsx file that isn't an eRPH KPM workbook and press <em>Pratonton</em>.</td><td>EduNex refuses it: the workbook has no DSKP sheet.</td><td></td><td></td></tr>
+  <tr><td>4.3</td><td>Choose the primary school (SR) workbook and press <em>Pratonton</em>.</td><td>One row for each Year 1 subject, school type and language, with its number of standards.</td><td></td><td></td></tr>
+  <tr><td>4.4</td><td>Open <em>Standard (n)</em> for a few subjects and compare them with the workbook.</td><td>The same codes and wording. Pendidikan Islam reads right to left, in Jawi.</td><td></td><td></td></tr>
+  <tr><td>4.5</td><td>Open <em>Tidak diambil</em> (Left out).</td><td>PPKI subjects, Bahasa Tamil and Bahasa Cina for national schools, Bahasa Iban, Kadazandusun, Semai and Bahasa Arab, and rows that aren't standards (such as transition week), each with the reason.</td><td></td><td></td></tr>
+  <tr><td>4.6</td><td>Press <em>Cipta draf</em>.</td><td>Each subject appears as a draft in the curriculum list.</td><td></td><td></td></tr>
+  <tr><td>4.7</td><td>Upload the same workbook again and press <em>Pratonton</em>.</td><td>Each subject is skipped because it is already in EduNex; nothing is replaced.</td><td></td><td></td></tr>
+  <tr><td>4.8</td><td>On one draft, press <em>Semak standard</em>. Tick a few standards you have checked, and press <em>Luluskan yang ditanda</em>.</td><td>A line saying how many changed and how many are still to review. Those standards show <em>Diluluskan</em>.</td><td></td><td></td></tr>
+  <tr><td>4.9</td><td>Tick an approved standard and press <em>Tanda belum disemak</em>.</td><td>It shows <em>Belum disemak</em> again.</td><td></td><td></td></tr>
+  <tr><td>4.10</td><td>Look at <em>Terbitkan</em> (Publish) on that draft.</td><td>It can't be pressed while any standard is not reviewed.</td><td></td><td></td></tr>
+  <tr><td>4.11</td><td><em>Only after checking every standard:</em> press <em>Luluskan semua</em>, confirm, then <em>Terbitkan</em>.</td><td>The version is published and can no longer be changed.</td><td></td><td></td></tr>
+</table>
+
+<!-- ====================================================================== 5 -->
+<h1 id="schools"><span class="num">5</span> What schools see after publishing</h1>
+<table class="check">
+  <tr><th>#</th><th>Do this</th><th>You should see</th><th>✓</th><th>Notes</th></tr>
+  <tr><td>5.1</td><td>Before publishing, sign in as the Headteacher and open <em>Master Setup</em> › <em>Curriculum and RPT</em>.</td><td>The drafts aren't listed: schools never see unpublished curricula.</td><td></td><td></td></tr>
+  <tr><td>5.2</td><td>After publishing (4.11), look again.</td><td>The published 2027 Year 1 subject is listed for the school types it covers.</td><td></td><td></td></tr>
+  <tr><td>5.3</td><td>If the school has a Year 1 class with that subject on its timetable, open a lesson plan for it.</td><td>Section 2, the curriculum, offers the 2027 standards.</td><td></td><td></td></tr>
+</table>
+
+<!-- ====================================================================== 6 -->
+<h1 id="decide"><span class="num">6</span> What we need you to decide</h1>
+<p class="lead">Please answer these when you send back your checklist. Until then, EduNex works as the right-hand column says.</p>
+<table>
+  <tr><th style="width:6%">#</th><th style="width:47%">Question</th><th>What EduNex does for now</th></tr>
+  <tr><td>6.1</td><td>Who may approve 2027 standards?</td><td>Only the SuperAdmin.</td></tr>
+  <tr><td>6.2</td><td>Who may edit a school's lesson plan lists?</td><td>The Headteacher and school administrators.</td></tr>
+  <tr><td>6.3</td><td>Are the starting lists right, and is any list missing?</td><td>The lists in chapter 2.</td></tr>
+  <tr><td>6.4</td><td>SJKC and SJKT: should Bahasa Melayu 2027 use the SJK standards from the workbook?</td><td>SJK standards for SJKC and SJKT; SK standards for national schools.</td></tr>
+  <tr><td>6.5</td><td>Do you need PPKI, the Tamil and Chinese electives in national schools, the indigenous languages or Bahasa Arab?</td><td>Left out: EduNex has no subjects for them yet.</td></tr>
+</table>
+<div class="box note"><strong>Also in the workbooks, not built yet</strong><p>The Kumpulan A school-week calendar, preschool centres, links between related subjects, and an approver named on each lesson plan. Tell us which of these matter to you.</p></div>
+
+</body>
+</html>
