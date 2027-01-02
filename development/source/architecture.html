@@ -638,7 +638,8 @@ flowchart LR
   <tr><td>Browser journeys</td><td>Playwright (57 journeys in <code>e2e/</code>) against a scratch stack with its own API, web server and database; they can also run as a production build</td></tr>
   <tr><td>Documentation</td><td>This site is built from the repository, and the database and API references are regenerated from the code</td></tr>
   <tr><td>Test server</td><td>One Amazon Linux 2023 EC2 server with test data only (a test database and the starter accounts): nginx serves <code>dist/</code> and proxies <code>/api</code>; pm2 runs the API and the seven jobs; native PostgreSQL 15. Database backups are off unless a server setting turns them on</td></tr>
-  <tr><td>Deploys</td><td>GitHub &gt; Actions &gt; <strong>Deploy to server</strong>: over SSH it pulls <code>main</code>, installs, applies new <code>db/migrations/</code> (recorded in <code>public.edunex_migration</code>, never run twice), builds, reloads the API under pm2 and writes the Gemini key from the repository secret. Then a check confirms the API answering is the commit just deployed, and names any stray process holding its port</td></tr>
+  <tr><td>Production server</td><td>A new Amazon Linux 2023 EC2 server for real schools (the <code>edunex</code> database), set up the same way; reached by its address over http at first, HTTPS switched on in its settings file before schools use it</td></tr>
+  <tr><td>Deploys</td><td>GitHub &gt; Actions &gt; <strong>Deploy to server</strong>, with each server's settings in <code>deploy/servers/</code>: every merge into <code>main</code> runs the tests (<code>tests.yml</code>) and then deploys the production server; the test server is deployed by hand. Over SSH it moves <code>main</code> to the commit, installs, applies new <code>db/migrations/</code> (recorded in <code>public.edunex_migration</code>, never run twice), builds, reloads the API under pm2 and writes the Gemini key from the repository secret. Then a check confirms the API answering is the commit just deployed, and names any stray process holding its port</td></tr>
 </table>
 
 <h2>Repository map</h2>
@@ -648,7 +649,7 @@ flowchart LR
   <tr><td><code>backend/app/</code></td><td><code>main.py</code> factory, <code>security.py</code>, <code>db.py</code>, <code>schemas.py</code>, <code>routers/</code>, <code>tools/</code> (jobs), AI provider, mailer</td></tr>
   <tr><td><code>db/</code></td><td><code>schema/</code> (00–94), <code>seed/</code>, <code>starter/</code>, <code>migrations/</code>, <code>tests/</code>, <code>tools/</code></td></tr>
   <tr><td><code>e2e/</code></td><td>Playwright journeys for every module, the AI add-on and the production-build check</td></tr>
-  <tr><td><code>deploy/</code>, <code>.github/</code></td><td>Server setup, pm2 and nginx files, the migrations runner, backups, the deploy check and the Deploy to server workflow</td></tr>
+  <tr><td><code>deploy/</code>, <code>.github/</code></td><td>Server setup, pm2 and nginx files, the migrations runner, backups, the deploy check, the servers' settings files, and the Tests and Deploy to server workflows</td></tr>
   <tr><td><code>docs/</code></td><td>Sources of this documentation site: user guide and flows, this page, specs, status and release notes, designs, customer documents</td></tr>
 </table>
 
